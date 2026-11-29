@@ -91,7 +91,10 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(sa
 @supports(backdrop-filter:blur(1px)){nav{background:color-mix(in srgb,var(--sf) 88%,transparent);backdrop-filter:blur(14px)}}
 html.kb nav{opacity:0;pointer-events:none;transform:translate(-50%,20px)}
 nav::-webkit-scrollbar{display:none}
-nav button{flex:1 0 auto;border:0;background:transparent;border-radius:10px;padding:10px 10px;min-height:42px;font-size:.84rem;font-weight:600;color:var(--mu)}
+nav button{flex:1 1 0;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:10px;padding:10px;min-height:44px;color:var(--mu)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav .nb{position:absolute;top:3px;left:calc(50% + 6px);min-width:16px;padding:0 4px;border-radius:8px;background:var(--in);color:var(--on-in);font-size:.68rem;font-weight:700;line-height:16px}
+nav .nb[hidden]{display:none}
 nav button[aria-selected=true]{background:var(--sf2);color:var(--in)}
 .card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:16px;scroll-margin-top:84px;box-shadow:0 4px 20px -2px var(--sh-card)}
 ul{list-style:none;margin:0;padding:0}
@@ -534,11 +537,11 @@ body.dragging{-webkit-user-select:none;user-select:none}
 </div>
 
 <nav role="tablist" aria-label="Seções">
-  <button role="tab" data-t="res" aria-selected="true">Resumo</button>
-  <button role="tab" data-t="lan" aria-selected="false">Lançamentos</button>
-  <button role="tab" data-t="plan" aria-selected="false">Orçamentos</button>
-  <button role="tab" data-t="cxs" aria-selected="false">Caixinhas</button>
-  <button role="tab" data-t="rec" aria-selected="false" aria-label="Conciliação e configurações" title="Conciliação e configurações" style="font-size:1.2rem">⚙</button>
+  <button role="tab" data-t="res" aria-selected="true" aria-label="Resumo" title="Resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-5h4v5"/></svg></button>
+  <button role="tab" data-t="lan" aria-selected="false" aria-label="Lançamentos" title="Lançamentos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg></button>
+  <button role="tab" data-t="plan" aria-selected="false" aria-label="Orçamentos" title="Orçamentos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7.5 15l4-4.5 3 2.5L20 7"/></svg></button>
+  <button role="tab" data-t="cxs" aria-selected="false" aria-label="Caixinhas" title="Caixinhas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11c1-3 4-5 7.5-5 1.3 0 2.5.2 3.5.7L19 5v4c.7.7 1.2 1.5 1.5 2.500H22v4h-2c-.5 1-1.2 1.700-2 2.300V20h-3v-1.500h-5V20H7v-2.500C5.2 16.200 4 14.400 4 12.500 2.800 12.500 2 11.700 2 10.500M10 10h4M16.500 11.500v.010"/></svg></button>
+  <button role="tab" data-t="rec" aria-selected="false" aria-label="Conciliação e configurações" title="Conciliação e configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10.300 3h3.400l.5 2.400 1.600.9 2.300-.8 1.700 3-1.800 1.600v1.800l1.800 1.600-1.700 3-2.300-.8-1.600.9-.5 2.400h-3.400l-.5-2.400-1.600-.9-2.300.8-1.700-3L6 11.900v-1.800L4.200 8.500l1.700-3 2.3.8 1.600-.9z"/></svg><span class="nb" hidden></span></button>
 </nav>
 
 <section id="res" role="tabpanel">
@@ -1935,7 +1938,7 @@ function renderRec(){
   // a lista mostra só o mês escolhido no topo (pela data que veio do banco; no cartão, a data da compra); o número na aba ⚙ conta todos os meses
   const inM=x=>String(x.date||'').slice(0,7)===m;
   const pendAll=S.rec.filter(x=>x.st==='pend'),pend=pendAll.filter(inM).sort((a,b)=>b.date.localeCompare(a.date)),ign=S.rec.filter(x=>x.st==='ign'&&inM(x)).length,done=S.rec.filter(x=>x.st==='done'&&inM(x)).length;
-  {const rb=document.querySelector('nav [data-t=rec]');rb.textContent='⚙'+(pendAll.length?' '+pendAll.length:'');rb.setAttribute('aria-label','Conciliação e configurações'+(pendAll.length?', '+pendAll.length+' pendentes':''))}
+  {const rb=document.querySelector('nav [data-t=rec]');const nb=rb.querySelector('.nb');nb.textContent=pendAll.length;nb.hidden=!pendAll.length;rb.setAttribute('aria-label','Conciliação e configurações'+(pendAll.length?', '+pendAll.length+' pendentes':''))}
   $('rct').textContent='Pendentes: '+pend.length;$('rcs').textContent=MESL[+m.slice(5,7)-1]+': '+done+' conciliada(s), '+ign+' ignorada(s).';
   {const fora=pendAll.filter(x=>!inM(x)),el=$('rc-out');
    if(!fora.length){el.hidden=true;el.innerHTML=''}

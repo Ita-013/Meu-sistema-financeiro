@@ -170,7 +170,7 @@
     $('rc-all').click();$('rc-all').click();const pb1=S.rec.find(x=>x.id==='p:b1').st;
     out.querySelector('[data-rcgo]').click();const l1=[...document.querySelectorAll('#rcl li[data-r]')].map(li=>li.dataset.r).join(),mOk=m===k1,ig1=!$('rc-ig').hidden;
     setPer(cur);
-    return{ok:l0===2&&/⚙ 3/.test(nav)&&outOk&&ig0&&pb1==='pend'&&mOk&&l1==='p:b1'&&ig1,d:'mês atual '+l0+' itens; aba "'+nav+'"; outros meses: '+out.textContent+'; b1 após Lançar sugeridas: '+pb1+'; no mês anterior: '+l1}});
+    return{ok:l0===2&&nav==='3'&&outOk&&ig0&&pb1==='pend'&&mOk&&l1==='p:b1'&&ig1,d:'mês atual '+l0+' itens; aba "'+nav+'"; outros meses: '+out.textContent+'; b1 após Lançar sugeridas: '+pb1+'; no mês anterior: '+l1}});
   await t('R104','Barra do orçado x realizado: o laranja tem a largura real do usado (209,97 de 210 fica quase cheio); a partir de 85% o saldo vai abaixo da barra, antes disso fica dentro do tracejado',()=>{
     reset();m=cur;$('m').value=cur;tab('res');const c=CATS.out[0];S.tx=S.tx.filter(x=>!(x.cat===c&&x.date.slice(0,7)===cur));
     const caso=(plano,gasto)=>{S.tx=S.tx.filter(x=>x.id!=='r104');S.tx.push({id:'r104',type:'out',amount:gasto,desc:'r104',cat:c,date:cur+'-10',pay:'Pix'});setPlan('out',c,cur,plano);render();

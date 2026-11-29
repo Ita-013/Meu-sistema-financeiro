@@ -42,13 +42,14 @@ Sistema de finanças pessoais em página web, arquivo único `index.html`. Uso p
 - 16 a 17/11/2026: linha de total na planilha (`gsTotals`); barra do orçado x realizado mostra o uso real perto do limite (R100, R104).
 - 20/11/2026: migração Firestore → Supabase: schema/RLS (`tools/schema.sql`), conversão S⇄linhas (`lib/mapa.js`, embutido por `tools/embutir-mapa.js`), funções SQL (`002-sync.sql`, `003-server.sql`), camada Supabase no app (`USE_SB`, `sendSB`/`pullSB`; R105), servidor em modo duplo (`lib/store.js`), tela de criar senha e convite (`#pw`; R106); Supabase é o backend padrão. Contas migradas por `tools/migrar-sql.js` (JSON do Firebase → SQL): a principal e victoriagrangense@gmail.com; as outras 2 contas não serão migradas.
 - 20/11/2026: removido o `pluggy.js` antigo da raiz e sua tag `<script>` (sumiu o erro "module is not defined").
+- 29/11/2026: menu só com ícones (SVG inline, nome em `aria-label`/`title`); pendências da conciliação viram selo `.nb` na ⚙.
 
 ## Pendências
 - Migração Firestore → Supabase: dados e login já no Supabase (`?backend=firebase` é a saída de emergência). Falta tirar o Firestore do app (Firebase fica só no FCM) e manter o Firestore como backup por semanas. Conta migrada precisa reconectar o Pluggy (segredo selado com o uid antigo) e reativar notificações. Decisões: PK `(user_id, id)` com os ids numéricos do app; campos não mapeados em `extra jsonb`; `push_state` sem policy (só `service_role`, que fica só na Vercel); `S` em memória, sincroniza por diferença.
 - Pluggy: itens "MeuPluggy" (proxy) não aceitam `PATCH /items`; atualizam 1x/dia no horário da conexão original, então o refresh do cron e do ⟳ não força nada (`refresh` em `lib/bank.js` só acompanha o status). Se a leitura vier velha, o limite é do Pluggy, não do app.
 - Conferir na linha "Servidor" da ⚙ se o "Aviso do banco na hora" chega quando o MeuPluggy atualiza (se nunca chegar, o proxy não dispara webhook).
 - Segurança: conferir as regras do Firestore (só `users/{uid}` com o próprio uid; `push/*` só pelo servidor) e apagar contas desconhecidas. Opcional: restringir a API key por referrer e exigir senha mais forte.
-- Aguardando aprovação (visual): `confirm()` nativos, "Remover" banco e "Esquecer" regra fora do padrão; menus (barra com 5 abas não cabe em 390 px; busca em Lançamentos). Decidido: Conciliação fica dentro da ⚙, não separar.
+- Aguardando aprovação (visual): `confirm()` nativos, "Remover" banco e "Esquecer" regra fora do padrão; busca em Lançamentos. Decidido: Conciliação fica dentro da ⚙, não separar.
 - Estresse (TESTES.md parte 3): conciliação lenta acima de ~2.000 pendências; estado corrompido derruba a abertura (falta normalizar na carga); cabeçalhos de segurança no `vercel.json` (CSP, X-Frame-Options, nosniff).
 - Decidir se o backup deve levar as pendências da conciliação (`rec`).
 - Trocar `#052E16` fixo em `.oks` e `.svd` por `var(--on-in)` (o `verificar.sh` avisa; muda o tema rosa: pedir aprovação).
