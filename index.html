@@ -14,7 +14,7 @@
 <title>Meu caixa</title>
 <meta name="robots" content="noindex,nofollow">
 <script>try{var t=localStorage.getItem('caixa-theme');document.documentElement.dataset.theme=(t==='light'||t==='rosa')?t:'dark';if(localStorage.getItem('caixa-pin'))document.documentElement.classList.add('locked')}catch(e){}</script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root,:root[data-theme="dark"]{
   --bg:#090D16;--sf:#111827;--sf2:#1E293B;--ink:#F8FAFC;--mu:#94A3B8;--ln:#1E293B;
@@ -31,9 +31,9 @@
   --dash:#64748B;--str1:#334155;--str2:#1E293B;--bd-ink:#F8FAFC;
   --sel-bg:rgba(16,185,129,.15);--go-glow:rgba(16,185,129,.25);--on-in:#052E16;
   --per-bg:rgba(9,13,22,.85);--ln-soft:rgba(148,163,184,.2);--ln-soft2:rgba(148,163,184,.14);
-  --pop-bd:#334155;--pop-ring:#F8FAFC;--pp-ink:#CBD5E1;--heat-in:70,99,43;--heat-out:166,58,36;
+  --pop-bd:#334155;--pop-ring:#F8FAFC;--pp-ink:#CBD5E1;--sh-ink:#E2E8F0;--sh-pl:#7C8BA1;--sh-in:#34D399;--sh-out:#FB7185;--heat-in:70,99,43;--heat-out:166,58,36;
   --font-sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
-  --font-mono:'JetBrains Mono',monospace;
+  --font-mono:var(--font-sans);   /* números usam a mesma Inter do sistema; o alinhamento vem do tabular-nums do body */
   color-scheme:dark;box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
 }
@@ -42,6 +42,7 @@
   --in:#059669;--out:#E11D48;--am:#D97706;--bt:#0F172A;--btx:#F8FAFC;--neg:#F43F5E;
   --cur:rgba(5,150,105,.12);--zb:rgba(15,23,42,.045);--cur2:rgba(15,23,42,.07);--pk-ok:rgba(5,150,105,.14);--pk-wa:rgba(217,119,6,.16);--pk-ov:rgba(225,29,72,.16);--m0:rgba(5,150,105,.05);--m1:rgba(2,132,199,.05);
   --t-in:#059669;--t-out:#E11D48;--t-neg:#F43F5E;--per-bg:rgba(241,245,249,.85);
+  --sh-ink:var(--ink);--sh-pl:var(--mu);--sh-in:var(--in);--sh-out:var(--out);
   color-scheme:light
 }
 :root[data-theme="rosa"]{
@@ -59,7 +60,7 @@
   --dash:#B0708F;--str1:#F8CFE0;--str2:#FCE4EE;--bd-ink:#4A1030;
   --sel-bg:rgba(204,34,114,.14);--go-glow:rgba(204,34,114,.3);--on-in:#FFFFFF;
   --per-bg:rgba(252,228,238,.85);--ln-soft:rgba(190,24,93,.2);--ln-soft2:rgba(190,24,93,.14);
-  --pop-bd:#EFB3CD;--pop-ring:#4A1030;--pp-ink:#8A4466;--heat-in:131,24,67;--heat-out:219,39,119;
+  --pop-bd:#EFB3CD;--pop-ring:#4A1030;--pp-ink:#8A4466;--sh-ink:var(--ink);--sh-pl:var(--mu);--sh-in:var(--in);--sh-out:var(--out);--heat-in:131,24,67;--heat-out:219,39,119;
   color-scheme:light
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
@@ -460,6 +461,25 @@ html.noauth .au{display:flex}
 body.dragging{-webkit-user-select:none;user-select:none}
 #sh td.nm textarea{-webkit-touch-callout:none}
 #wipe{color:var(--out);border-color:var(--out)}
+/* planilha com contraste suave: pesos menores, meses fora do período esmaecidos, status do Real como ponto */
+.sh table{font-size:.8rem}
+.sh td.pl input{font-size:.8rem;font-weight:400}
+.sh thead th{font-weight:600}
+.sh .nm,.sh .nm input,.sh .nm textarea{font-weight:500}
+.sh tbody tr:not(.grp) td.nm{color:var(--sh-ink)}
+.sh td.ro{font-weight:500}
+.sh tbody td.ro,.sh tbody td.t,.sh tbody tr.gsum td{color:var(--sh-ink)}
+.sh td.pl input,.sh tbody td.t[data-tp]{color:var(--sh-pl)!important}
+.sh td.pl input:not(:placeholder-shown){text-decoration-color:var(--str1)}
+.sh tbody tr.gsum td,.sh tfoot td{font-weight:700}
+.sh .pos{color:var(--sh-in)}.sh .neg{color:var(--sh-out)}
+.sh td.ro.s-ok::after,.sh td.ro.s-warn::after,.sh td.ro.s-over::after{inset:auto 4px 6px auto;width:5px;height:5px;border-radius:50%}
+.sh td.ro.s-ok::after{background:var(--in)}.sh td.ro.s-warn::after{background:var(--am)}.sh td.ro.s-over::after{background:var(--out)}
+#sh:has(.cur) td.m0:not(.cur),#sh:has(.cur) td.m1:not(.cur){color:color-mix(in srgb,var(--sh-ink) 50%,transparent)}
+#sh:has(.cur) tfoot td.pos:not(.cur):is(.m0,.m1){color:color-mix(in srgb,var(--sh-in) 50%,transparent)}
+#sh:has(.cur) tfoot td.neg:not(.cur):is(.m0,.m1){color:color-mix(in srgb,var(--sh-out) 50%,transparent)}
+#sh:has(.cur) td.pl:not(.cur) input{color:color-mix(in srgb,var(--sh-pl) 60%,transparent)!important}
+#sh:has(.cur) td.ro:not(.cur)::after{opacity:.5}
 .themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-bottom:6px}
 .tmb{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px;min-height:44px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);font-weight:600;font-size:.88rem}
 .tmb[aria-pressed=true]{border:2px solid var(--in);color:var(--in);padding:9px 5px}
@@ -630,7 +650,7 @@ body.dragging{-webkit-user-select:none;user-select:none}
 
 <section id="plan" role="tabpanel" hidden>
   <div class="card">
-    <div class="rw"><h2 style="margin:0">Orçamentos<button class="inf" type="button" aria-label="Ajuda" data-tip="Real é o que aconteceu, vindo dos seus lançamentos. Plan é o planejado: toque na célula para abrir os itens do mês (valor e descrição, com o + para somar mais um). O Plan é a soma deles, mais as parcelas de compras parceladas.&#10;O Plan é o mesmo &quot;Orçado&quot; do Resumo, e vale a última alteração feita em qualquer um dos dois. Ao preencher um mês vazio, os itens são copiados para os meses vazios até dezembro; ao editar um mês já preenchido, muda só aquele mês.&#10;Linhas: são as mesmas categorias dos lançamentos. Toque no nome para renomear; o + cria uma nova; a lixeira exclui (só se não houver lançamentos). Segure o nome de um gasto e arraste, ou use ⇅, para mudar entre fixos e variáveis ou reordenar. Cada caixinha aparece em &quot;Investimentos&quot;.&#10;Cor do Real nos gastos com Plan: verde até 70% do Plan, laranja de 70% a 100%, vermelho acima. A planilha não usa + nem −: nos totais, verde é positivo e vermelho é negativo.&#10;Toque no Real de uma categoria para ver os lançamentos do mês que formam o valor (tocar num deles abre a edição). Toque no Real de uma caixinha para ver e ajustar o guardado do mês.&#10;Os valores são arredondados na tela. &quot;Transformar real em planejado&quot; copia o Real para o Plan dos meses que já terminaram.">i</button></h2>
+    <div class="rw"><h2 style="margin:0">Orçamentos<button class="inf" type="button" aria-label="Ajuda" data-tip="Real é o que aconteceu, vindo dos seus lançamentos. Plan é o planejado: toque na célula para abrir os itens do mês (valor e descrição, com o + para somar mais um). O Plan é a soma deles, mais as parcelas de compras parceladas.&#10;O Plan é o mesmo &quot;Orçado&quot; do Resumo, e vale a última alteração feita em qualquer um dos dois. Ao preencher um mês vazio, os itens são copiados para os meses vazios até dezembro; ao editar um mês já preenchido, muda só aquele mês.&#10;Linhas: são as mesmas categorias dos lançamentos. Toque no nome para renomear; o + cria uma nova; a lixeira exclui (só se não houver lançamentos). Segure o nome de um gasto e arraste, ou use ⇅, para mudar entre fixos e variáveis ou reordenar. Cada caixinha aparece em &quot;Investimentos&quot;.&#10;Ponto no canto do Real dos gastos com Plan: verde até 70% do Plan, laranja de 70% a 100%, vermelho acima. Os meses fora do período escolhido ficam mais apagados. A planilha não usa + nem −: nos totais, verde é positivo e vermelho é negativo.&#10;Toque no Real de uma categoria para ver os lançamentos do mês que formam o valor (tocar num deles abre a edição). Toque no Real de uma caixinha para ver e ajustar o guardado do mês.&#10;Os valores são arredondados na tela. &quot;Transformar real em planejado&quot; copia o Real para o Plan dos meses que já terminaram.">i</button></h2>
       <div class="yr"><button id="yp" type="button" aria-label="Ano anterior">‹</button><b id="yl"></b><button id="yn" type="button" aria-label="Próximo ano">›</button></div></div>
     <div class="sh" id="shw"><table id="sh"></table></div>
     <button class="sm" id="cvb" type="button" style="width:100%">Transformar real em planejado</button>
