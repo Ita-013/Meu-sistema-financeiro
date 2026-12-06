@@ -441,7 +441,6 @@ html.noauth .au{display:flex}
 .sh td.pl input,.sh tbody td.t[data-tp]{color:var(--mu)!important}
 .sh td.ro.s-ok::after,.sh td.ro.s-warn::after,.sh td.ro.s-over::after{content:'';position:absolute;inset:6px 3px;border-radius:8px;z-index:0;pointer-events:none}
 .sh td.pl{position:relative}.sh td.pl input{cursor:pointer}
-.sh td.pl.nt::after{content:'';position:absolute;top:0;right:0;border-top:9px solid var(--am);border-left:9px solid transparent;pointer-events:none}
 .pig{display:grid;grid-template-columns:104px minmax(0,1fr) 34px;gap:6px;align-items:center;margin-bottom:6px}
 .pih{margin:10px 0 2px}.pih small{font-weight:600}
 .pig input{min-width:0}.pig .v{text-align:right}
@@ -631,7 +630,7 @@ body.dragging{-webkit-user-select:none;user-select:none}
 
 <section id="plan" role="tabpanel" hidden>
   <div class="card">
-    <div class="rw"><h2 style="margin:0">Orçamentos<button class="inf" type="button" aria-label="Ajuda" data-tip="Real é o que aconteceu, vindo dos seus lançamentos. Plan é o planejado: toque na célula para abrir os itens do mês (valor e descrição, com o + para somar mais um). O Plan é a soma deles, mais as parcelas de compras parceladas. O canto amarelo marca as células com mais de um item ou com descrição.&#10;O Plan é o mesmo &quot;Orçado&quot; do Resumo, e vale a última alteração feita em qualquer um dos dois. Ao preencher um mês vazio, os itens são copiados para os meses vazios até dezembro; ao editar um mês já preenchido, muda só aquele mês.&#10;Linhas: são as mesmas categorias dos lançamentos. Toque no nome para renomear; o + cria uma nova; a lixeira exclui (só se não houver lançamentos). Segure o nome de um gasto e arraste, ou use ⇅, para mudar entre fixos e variáveis ou reordenar. Cada caixinha aparece em &quot;Investimentos&quot;.&#10;Cor do Real nos gastos com Plan: verde até 70% do Plan, laranja de 70% a 100%, vermelho acima. A planilha não usa + nem −: nos totais, verde é positivo e vermelho é negativo.&#10;Toque no Real de uma categoria para ver os lançamentos do mês que formam o valor (tocar num deles abre a edição). Toque no Real de uma caixinha para ver e ajustar o guardado do mês.&#10;Os valores são arredondados na tela. &quot;Transformar real em planejado&quot; copia o Real para o Plan dos meses que já terminaram.">i</button></h2>
+    <div class="rw"><h2 style="margin:0">Orçamentos<button class="inf" type="button" aria-label="Ajuda" data-tip="Real é o que aconteceu, vindo dos seus lançamentos. Plan é o planejado: toque na célula para abrir os itens do mês (valor e descrição, com o + para somar mais um). O Plan é a soma deles, mais as parcelas de compras parceladas.&#10;O Plan é o mesmo &quot;Orçado&quot; do Resumo, e vale a última alteração feita em qualquer um dos dois. Ao preencher um mês vazio, os itens são copiados para os meses vazios até dezembro; ao editar um mês já preenchido, muda só aquele mês.&#10;Linhas: são as mesmas categorias dos lançamentos. Toque no nome para renomear; o + cria uma nova; a lixeira exclui (só se não houver lançamentos). Segure o nome de um gasto e arraste, ou use ⇅, para mudar entre fixos e variáveis ou reordenar. Cada caixinha aparece em &quot;Investimentos&quot;.&#10;Cor do Real nos gastos com Plan: verde até 70% do Plan, laranja de 70% a 100%, vermelho acima. A planilha não usa + nem −: nos totais, verde é positivo e vermelho é negativo.&#10;Toque no Real de uma categoria para ver os lançamentos do mês que formam o valor (tocar num deles abre a edição). Toque no Real de uma caixinha para ver e ajustar o guardado do mês.&#10;Os valores são arredondados na tela. &quot;Transformar real em planejado&quot; copia o Real para o Plan dos meses que já terminaram.">i</button></h2>
       <div class="yr"><button id="yp" type="button" aria-label="Ano anterior">‹</button><b id="yl"></b><button id="yn" type="button" aria-label="Próximo ano">›</button></div></div>
     <div class="sh" id="shw"><table id="sh"></table></div>
     <button class="sm" id="cvb" type="button" style="width:100%">Transformar real em planejado</button>
@@ -1622,7 +1621,7 @@ function totals(){
 function paintPlan(){
   document.querySelectorAll('#sh input[data-pc]').forEach(inp=>{if(inp===document.activeElement)return;const v=plan(inp.dataset.kd,inp.dataset.pc,inp.dataset.k);inp.value=v?sgn(inp.dataset.kd)+fz(v):''});
   document.querySelectorAll('#sh td[data-tp]').forEach(td=>{const [kd,c]=td.dataset.tp.split('|'),v=MES.reduce((a,_,i)=>a+plan(kd,c,mk(i)),0);td.textContent=v?sgn(kd)+fz(v):''});
-  totals();piMark();
+  totals();
 }
 // itens do Plan por célula: S.pitems['out|Mercado|2026-12']=[{v:700,d:'Compra do mês'},{v:150,d:'Ceia'}] (in/out/cx + categoria ou id da caixinha + mês).
 // O valor continua em S.sheet (soma dos itens = parte própria do Plan; parcelas ficam nas linhas p). Só guarda itens quando há mais de um ou alguma descrição.
@@ -1638,7 +1637,6 @@ function piView(kd,c,k){
   if(!l.length)return own?[{v:own,d:''}]:[];
   const df=Math.round((own-l.reduce((a,x)=>a+x.v,0))*100)/100;if(Math.abs(df)>=0.01)l.push({v:df,d:'Ajuste feito fora da planilha'});return l;
 }
-function piMark(){document.querySelectorAll('#sh input[data-pc]').forEach(i=>i.parentElement.classList.toggle('nt',piHas(i.dataset.kd,i.dataset.pc,i.dataset.k)))}
 function piDrop(kd,c){if(!S.pitems)return;const pf=kd+'|'+c+'|';Object.keys(S.pitems).forEach(x=>{if(x.startsWith(pf)&&/^\d{4}-\d{2}$/.test(x.slice(pf.length)))delete S.pitems[x]})}
 // grava a parte própria do mês k (sem mexer nas parcelas)
 const piSetOwn=(kd,c,k,v)=>setPlanExact(kd,c,k,Math.round((v+piPar(kd,c,k).reduce((a,x)=>a+x.v,0))*100)/100);
@@ -1710,7 +1708,7 @@ function dataRow(kind,key,label,nameCell,actCell){
   const sg=sgn(kind),cl=kind==='in'?'pos':'neg',col=kind==='in'?'--heat-in':'--heat-out',tcl=kind==='in'?'in':'out';
   let h=`<tr${(RZ++%2)?' class="zb"':''}>${nameCell}`;
   MES.forEach((_,i)=>{const k=mk(i),cur=k===m?' cur':'',v=rv[i],c2=cx&&v<0?'pos':cl,sg2='';
-    h+=`<td class="g ro ${c2}${mp(i)}${cur}${kind==='out'&&pv[i]>0&&v>0?(v>pv[i]+.5?' s-over':v>=pv[i]*.7?' s-warn':' s-ok'):''}${cx?' cxc':''}"${cx?` data-cxr="${esc(key)}" data-k="${k}" role="button" tabindex="0" aria-label="Editar o guardado de ${esc(label)} em ${MES[i]}"`:` data-rr="${esc(kind)}" data-c="${esc(key)}" data-k="${k}" role="button" tabindex="0" aria-label="Ver os lançamentos de ${esc(label)} em ${MES[i]}"`}>${v?sg2+fz(Math.abs(v)):''}</td><td class="pl ${tcl}${mp(i)}${cur}${piHas(kind,key,k)?' nt':''}"><input readonly aria-haspopup="dialog" data-kd="${kind}" data-pc="${esc(key)}" data-k="${k}" inputmode="decimal" value="${pv[i]?sg+fz(pv[i]):''}" placeholder="0" aria-label="Planejado de ${esc(label)} em ${MES[i]}"></td>`});
+    h+=`<td class="g ro ${c2}${mp(i)}${cur}${kind==='out'&&pv[i]>0&&v>0?(v>pv[i]+.5?' s-over':v>=pv[i]*.7?' s-warn':' s-ok'):''}${cx?' cxc':''}"${cx?` data-cxr="${esc(key)}" data-k="${k}" role="button" tabindex="0" aria-label="Editar o guardado de ${esc(label)} em ${MES[i]}"`:` data-rr="${esc(kind)}" data-c="${esc(key)}" data-k="${k}" role="button" tabindex="0" aria-label="Ver os lançamentos de ${esc(label)} em ${MES[i]}"`}>${v?sg2+fz(Math.abs(v)):''}</td><td class="pl ${tcl}${mp(i)}${cur}"><input readonly aria-haspopup="dialog" data-kd="${kind}" data-pc="${esc(key)}" data-k="${k}" inputmode="decimal" value="${pv[i]?sg+fz(pv[i]):''}" placeholder="0" aria-label="Planejado de ${esc(label)} em ${MES[i]}"></td>`});
   const tr=rv.reduce((a,x)=>a+x,0),tp=pv.reduce((a,x)=>a+x,0);
   return h+`<td class="g t ${tr<0?'pos':cl}">${tr?fz(Math.abs(tr)):''}</td><td class="t ${cl}" data-tp="${esc(kind+'|'+key)}">${tp?sg+fz(tp):''}</td><td class="act">${actCell}</td></tr>`;
 }

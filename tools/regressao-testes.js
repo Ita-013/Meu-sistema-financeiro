@@ -228,7 +228,7 @@
     type(iv()[0],'700');type(idd()[0],'Compra do mês');$('pia').click();type(iv()[1],'1.150,50');type(idd()[1],nome);
     const total=$('pitt').textContent.includes('1.850,50');$('piok').click();
     const key='out|'+c+'|'+cur,L=S.pitems[key];
-    const salvou=$('pim').hidden&&L&&L.length===2&&near(plan('out',c,cur),1850.5)&&q(c,cur).parentElement.classList.contains('nt');
+    const salvou=$('pim').hidden&&L&&L.length===2&&near(plan('out',c,cur),1850.5);
     const copiou=!k1||(near(plan('out',c,k1),1850.5)&&S.pitems['out|'+c+'|'+k1]&&S.pitems['out|'+c+'|'+k1].length===2);
     // editar mês já preenchido: muda só ele
     q(c,cur).focus();await wait(30);type(iv()[0],'800');$('piok').click();const so=near(plan('out',c,cur),1950.5)&&(!k1||near(plan('out',c,k1),1850.5));
@@ -242,7 +242,7 @@
     const bk=bkData().pitems[key].length===2,sb=Mapa.fromRows(Mapa.toRows(core()).tables).pitems[key].length===2;
     // um item só, sem descrição: não guarda itens (célula sem canto)
     tab('plan');renderSheet();q(c,cur).focus();await wait(30);$('pil').querySelector('[data-px="1"]').click();document.querySelector('#cfm [data-cfm="0"]').click();type(idd()[0],'');$('piok').click();
-    const simples=!S.pitems[key]&&near(plan('out',c,cur),800)&&!q(c,cur).parentElement.classList.contains('nt');
+    const simples=!S.pitems[key]&&near(plan('out',c,cur),800);
     // valor vazio com descrição: avisa e não grava
     q(c,cur).focus();await wait(30);type(iv()[0],'');type(idd()[0],'algo');$('piok').click();const valida=!$('pim').hidden&&$('pie').textContent.length>0&&near(plan('out',c,cur),800);$('pic').click();
     const ok=abre&&total&&salvou&&copiou&&so&&ajuste&&removeu&&resumo&&ren&&bk&&sb&&simples&&valida;
