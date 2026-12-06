@@ -20,7 +20,7 @@ Só regras que valem sempre. Procedimento: CLAUDE.md. Contexto técnico e histó
 - Tema padrão escuro; tema rosa liberado por e-mail, só no código, preservado nas atualizações.
 - Resumo: fatura do cartão entra no A pagar, não nas Despesas.
 - Pop-up não foca campo sozinho ao abrir (o teclado do celular não pode abrir sem eu tocar).
-- Campos de valor (R$): só números, com máscara de moeda (digita só dígitos, entram pela direita: 2590 vira 25,90), sempre 2 casas decimais, teclado numérico (`MONEY` no index.html). Exceção: células da planilha de Orçamentos (aceitam negativo).
+- Campos de valor (R$): só números, com máscara de moeda (digita só dígitos, entram pela direita: 2590 vira 25,90), sempre 2 casas decimais, teclado numérico (`MONEY` no index.html). Vale também para os itens do Plan da planilha (`input[data-pv]`), que guardam o sinal de menos (o ajuste automático pode ser negativo).
 - Rótulo da data em lançamento: "Data do pagamento"; em compra no cartão, "Data da compra".
 
 ## Dados por conta

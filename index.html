@@ -1286,11 +1286,12 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const parse=v=>{v=String(v).trim();if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');return parseFloat(v)};
 const num=n=>n?(+n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
 // Máscara de valor (R$): só dígitos, entram pela direita (2590 -> 25,90). Vale para todo campo de valor, inclusive os criados depois.
-const MONEY='#v,#etv,#cv,#pv,#rsv,#mdg,#cxrv,input[data-f=amt],input[data-dv],input[data-xv],input[data-d=v]';
+const MONEY='#v,#etv,#cv,#pv,#rsv,#mdg,#cxrv,input[data-f=amt],input[data-dv],input[data-xv],input[data-d=v],input[data-pv]';
+// Itens do Plan guardam o sinal: o ajuste automático ("Ajuste feito fora da planilha") pode ser negativo.
 document.addEventListener('input',e=>{
   const t=e.target;if(!t.matches||!t.matches(MONEY))return;
-  const d=t.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,11);
-  t.value=d?(+d/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
+  const d=t.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,11),neg=t.matches('[data-pv]')&&/^\s*[-−]/.test(t.value);
+  t.value=d?(neg?'-':'')+(+d/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
 },true);
 let m=today().slice(0,7);
 $('m').value=m;$('d').value=today();
@@ -1684,10 +1685,10 @@ function piMig(){if(!S.pitems)return 0;let ch=0;Object.keys(S.pitems).forEach(x=
 const piSetOwn=(kd,c,k,v)=>setPlanExact(kd,c,k,Math.round((v+piPar(kd,c,k).reduce((a,x)=>a+x.v,0))*100)/100);
 let piCur=null,piW=[];
 const piNum=v=>{let r=String(v).replace(/[+\s]/g,'').replace('−','-');if(/^-?\d{1,3}(\.\d{3})+$/.test(r))r=r.replace(/\./g,'');return r===''?0:parse(r)};
-const piFz=v=>v?(Math.round(v*100)/100).toFixed(2).replace('.',','):'';
+const piFz=v=>v?(v<0?'-':'')+num(Math.abs(Math.round(v*100)/100)):'';   // mesmo formato da máscara de valor (1.500,00)
 function piTot(){const s=piW.reduce((a,x)=>a+(piNum(x.v)||0),0)+piPar(piCur.kd,piCur.c,piCur.k).reduce((a,x)=>a+x.v,0);$('pitt').textContent=fmt(Math.round(s*100)/100)}
 function piDraw(){
-  $('pil').innerHTML=piW.map((x,i)=>`<div class="pig"><input class="v" data-pv="${i}" inputmode="decimal" enterkeyhint="done" value="${esc(x.v)}" placeholder="0,00" aria-label="Valor do item ${i+1} (R$)"><input data-pd="${i}" maxlength="60" enterkeyhint="done" value="${esc(x.d)}" placeholder="Ex.: ceia de Natal" aria-label="Descrição do item ${i+1} (opcional)">${trashBtn('data-px="'+i+'"','Remover item')}</div>`).join('');
+  $('pil').innerHTML=piW.map((x,i)=>`<div class="pig"><input class="v" data-pv="${i}" inputmode="numeric" enterkeyhint="done" value="${esc(x.v)}" placeholder="0,00" aria-label="Valor do item ${i+1} (R$)"><input data-pd="${i}" maxlength="60" enterkeyhint="done" value="${esc(x.d)}" placeholder="Ex.: ceia de Natal" aria-label="Descrição do item ${i+1} (opcional)">${trashBtn('data-px="'+i+'"','Remover item')}</div>`).join('');
   const P=piPar(piCur.kd,piCur.c,piCur.k);
   $('pif').innerHTML=P.map(x=>`<div class="pig pif"><span class="v">${esc(piFz(x.v))}</span><span>${esc(x.d)}<small>vem do lançamento parcelado</small></span><span></span></div>`).join('');
   piTot();

@@ -225,13 +225,13 @@
     const abre=!$('pim').hidden&&document.activeElement!==$('pil').querySelector('input')&&$('pil').querySelectorAll('.pig').length===1&&$('pimt').textContent.startsWith(c+' · ');
     const nome='<img src=x onerror=alert(1)> ceia';
     const iv=()=>$('pil').querySelectorAll('input[data-pv]'),idd=()=>$('pil').querySelectorAll('input[data-pd]');
-    type(iv()[0],'700');type(idd()[0],'Compra do mês');$('pia').click();type(iv()[1],'1.150,50');type(idd()[1],nome);
+    type(iv()[0],'70000');type(idd()[0],'Compra do mês');$('pia').click();type(iv()[1],'115050');type(idd()[1],nome);
     const total=$('pitt').textContent.includes('1.850,50');$('piok').click();
     const key=piK('out',c,cur),L=S.pitems[key];
     const salvou=$('pim').hidden&&L&&L.length===2&&near(plan('out',c,cur),1850.5);
     const copiou=!k1||(near(plan('out',c,k1),1850.5)&&S.pitems[piK('out',c,k1)]&&S.pitems[piK('out',c,k1)].length===2);
     // editar mês já preenchido: muda só ele
-    q(c,cur).focus();await wait(30);type(iv()[0],'800');$('piok').click();const so=near(plan('out',c,cur),1950.5)&&(!k1||near(plan('out',c,k1),1850.5));
+    q(c,cur).focus();await wait(30);type(iv()[0],'80000');$('piok').click();const so=near(plan('out',c,cur),1950.5)&&(!k1||near(plan('out',c,k1),1850.5));
     // Plan alterado fora (Resumo): diferença vira ajuste
     setPlanExact('out',c,cur,2000.5);const aj=piView('out',c,cur),ajuste=aj.length===3&&near(aj[2].v,50);
     // remover item com confirmação
@@ -274,5 +274,18 @@
     const um=novo.budget_plan[0],sem=Object.assign({},novo,{budget_plan:novo.budget_plan.slice(1)}),d2=Mapa.diff(velho,sem),del=d2.deletes.budget_plan||[];
     const apaga=del.length===1&&del[0].row_id===um.row_id&&del[0].month===um.month&&del[0].pos===0;   // a exclusão leva a chave completa (com pos)
     return{ok:(!so||bp===0)&&apaga,d:'células '+novo.budget_plan.length+'; diff foto antiga x nova: '+bp+' mudança(s) no Plan; apagar 1 célula manda '+del.length+' exclusão com pos='+(del[0]&&del[0].pos)}});
+  await t('R110','Planilha: valores dos itens do Plan seguem a máscara de moeda (dígitos entram pela direita, milhar com ponto, 2 casas, teclado numérico); ao reabrir mostram 1.234,56; ajuste negativo mantém o sinal',async()=>{
+    tab('plan');yr=+cur.slice(0,4);renderSheet();
+    const c=CATS.out.find(x=>!piPar('out',x,cur).length)||CATS.out[0],iv=()=>$('pil').querySelectorAll('input[data-pv]');
+    piOpen('out',c,cur);const el=iv()[0],teclado=el.getAttribute('inputmode')==='numeric';
+    type(el,'2590');const a=el.value==='25,90';type(el,'abc12');const b=el.value==='0,12';type(el,'123456');const m1=el.value==='1.234,56';
+    $('piok').click();const grava=near(piOwn('out',c,cur),1234.56);
+    piOpen('out',c,cur);const reabre=iv()[0].value==='1.234,56';
+    $('pia').click();type(iv()[1],'10000');$('pil').querySelectorAll('input[data-pd]')[1].value='extra';$('piok').click();   // 2 itens: guarda os itens
+    setPlanExact('out',c,cur,1000);piOpen('out',c,cur);const aj=iv()[2],antes=aj&&aj.value;if(aj)type(aj,aj.value);
+    const neg=!!aj&&antes==='-334,56'&&aj.value==='-334,56';$('pic').click();
+    const ok=teclado&&a&&b&&m1&&grava&&reabre&&neg;
+    return{ok,d:'teclado:'+teclado+' 2590→'+a+' letras→'+b+' milhar→'+m1+' grava:'+grava+' reabre:'+reabre+' ajuste negativo:'+neg+' ('+antes+')'};
+  });
   return R;
 })()
