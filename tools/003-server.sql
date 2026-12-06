@@ -8,7 +8,7 @@ create or replace function public.load_all_for(p_user uuid) returns jsonb
 language plpgsql stable security invoker set search_path = public as $$
 declare
   ordem text[] := array['cards','cashboxes','cashbox_movements','transactions','tx_reimbursements',
-    'commitments','recurring_commitments','invoice_payments','budget_rows','budget_plan','budget_items',
+    'commitments','recurring_commitments','invoice_payments','budget_rows','budget_plan',
     'reconciliation','rules','categories','user_settings'];
   t text; r jsonb; res jsonb := '{}'::jsonb; ob text;
 begin
@@ -31,7 +31,7 @@ grant execute on function public.load_all_for(uuid) to service_role;
 -- permissões de tabela do servidor (projetos novos podem não conceder sozinhos)
 grant usage on schema public to service_role;
 grant select on public.cards, public.cashboxes, public.cashbox_movements, public.transactions, public.tx_reimbursements,
-  public.commitments, public.recurring_commitments, public.invoice_payments, public.budget_rows, public.budget_plan, public.budget_items,
+  public.commitments, public.recurring_commitments, public.invoice_payments, public.budget_rows, public.budget_plan,
   public.reconciliation, public.rules, public.categories, public.user_settings to service_role;
 grant select, insert, update, delete on public.push_state to service_role;
 

@@ -868,7 +868,7 @@ body.dragging{-webkit-user-select:none;user-select:none}
 // Conversão entre o estado do app (S) e as linhas das tabelas do Supabase (tools/schema.sql).
 //
 //   toRows(S, opt)   S -> { tables, skipped, warns, arredondados }   (valida; o que o banco recusaria NÃO entra)
-//                    opt.itensNoExtra: itens do Plan (S.pitems) vão em user_settings.extra, para banco sem a tabela budget_items
+//                    opt.itensNoExtra: banco antigo (budget_plan sem pos/description): uma linha por célula e itens do Plan em user_settings.extra
 //   fromRows(tables) linhas -> S                                      (o inverso; carregue cada tabela ordenada por id)
 //   diff(a, b)       { upserts, deletes, n }  o que mudou entre dois conjuntos de linhas (envio incremental)
 //   applyDiff(t, d)  aplica um diff sobre um conjunto de linhas (usado nos testes e para avançar o "último estado enviado")
@@ -890,12 +890,12 @@ body.dragging{-webkit-user-select:none;user-select:none}
   const RST_INV = { pendente: 'pend', conciliada: 'done', ignorada: 'ign' };
 
   const TABELAS = ['cards', 'cashboxes', 'cashbox_movements', 'transactions', 'tx_reimbursements', 'commitments', 'recurring_commitments',
-    'invoice_payments', 'budget_rows', 'budget_plan', 'budget_items', 'reconciliation', 'rules', 'categories', 'user_settings'];
+    'invoice_payments', 'budget_rows', 'budget_plan', 'reconciliation', 'rules', 'categories', 'user_settings'];
 
   const PK = {
     cards: ['id'], cashboxes: ['id'], cashbox_movements: ['id'], transactions: ['id'], tx_reimbursements: ['tx_id', 'id'],
     commitments: ['id'], recurring_commitments: ['id'], invoice_payments: ['card_id', 'month'], budget_rows: ['id'],
-    budget_plan: ['row_id', 'month'], budget_items: ['row_id', 'month', 'pos'], reconciliation: ['id'], rules: ['key'], categories: ['kind', 'name'], user_settings: [],
+    budget_plan: ['row_id', 'month', 'pos'], reconciliation: ['id'], rules: ['key'], categories: ['kind', 'name'], user_settings: [],
   };
 
   // colunas de cada tabela, com o tipo SQL (o gerador de .sql precisa do tipo; o resto do código só usa o nome)
@@ -911,8 +911,7 @@ body.dragging{-webkit-user-select:none;user-select:none}
     recurring_commitments: [['id', 'bigint'], ['name', 'text'], ['amount', 'numeric'], ['category', 'text'], ['day', 'smallint'], ['from_month', 'date'], ['to_month', 'date'], ['extra', 'jsonb']],
     invoice_payments: [['card_id', 'bigint'], ['month', 'date'], ['paid_on', 'date'], ['amount', 'numeric']],
     budget_rows: [['id', 'bigint'], ['name', 'text'], ['category', 'text'], ['kind', 'text'], ['is_parcel', 'boolean'], ['cashbox_id', 'bigint'], ['installment_group', 'bigint'], ['extra', 'jsonb']],
-    budget_plan: [['row_id', 'bigint'], ['month', 'date'], ['planned', 'numeric']],
-    budget_items: [['row_id', 'bigint'], ['month', 'date'], ['pos', 'smallint'], ['amount', 'numeric'], ['description', 'text']],
+    budget_plan: [['row_id', 'bigint'], ['month', 'date'], ['pos', 'smallint'], ['planned', 'numeric'], ['description', 'text']],
     reconciliation: [['id', 'text'], ['date', 'date'], ['type', 'text'], ['amount', 'numeric'], ['description', 'text'], ['status', 'text'], ['kind', 'text'], ['card_id', 'bigint'],
       ['installment_n', 'smallint'], ['installment_total', 'smallint'], ['counterparty', 'text'], ['bank', 'text'], ['bill_date', 'date'], ['is_duplicate', 'boolean'],
       ['reason', 'text'], ['new_description', 'text'], ['tx_id', 'bigint'], ['linked', 'boolean'], ['from_pluggy', 'boolean'], ['extra', 'jsonb']],
@@ -1042,7 +1041,10 @@ body.dragging{-webkit-user-select:none;user-select:none}
     }
 
     // planilha de orçamentos
-    const rowIds = new Set(), celulas = new Set();
+    // budget_plan: uma linha por item do Plan (pos = ordem no pop-up). Célula sem detalhe = uma linha só (pos 0, sem descrição).
+    // O Plan da célula é a soma das suas linhas; S.pitems['<id da linha>|AAAA-MM'] = [{v, d}] guarda o detalhe.
+    // Se o Plan mudou fora do pop-up (soma dos itens != Plan), a diferença vira mais um item, para a soma sempre bater.
+    const rowIds = new Set(), PI = opt.itensNoExtra ? {} : obj(S.pitems);
     for (const r of arr(S.sheet)) {
       const id = num(r && r.id);
       if (!r || !Number.isFinite(id) || !String(r.name || '').trim()) { skip('budget_rows', 'id ' + (r && r.id)); continue }
@@ -1053,20 +1055,11 @@ body.dragging{-webkit-user-select:none;user-select:none}
       for (const [mes, val] of Object.entries(obj(r.v))) {
         const p = money(val);
         if (!isMonth(mes) || !Number.isFinite(p)) { skip('budget_plan', 'linha ' + id + ', mês ' + mes); continue }
-        add('budget_plan', { row_id: id, month: mes + '-01', planned: p }); celulas.add(id + '|' + mes);
-      }
-    }
-    // itens do Plan (S.pitems['<id da linha>|AAAA-MM'] = [{v, d}]): uma linha por item, filha da célula em budget_plan.
-    // Célula que não existe mais (Plan zerado fora do pop-up) fica de fora sem aviso: o banco apagaria os itens junto com ela.
-    if (!opt.itensNoExtra) for (const [k, l] of Object.entries(obj(S.pitems))) {
-      const m = /^(\d+)\|(\d{4}-(?:0[1-9]|1[0-2]))$/.exec(k);
-      if (!m || !Array.isArray(l)) { skip('budget_items', 'chave ' + String(k).slice(0, 40)); continue }
-      if (!celulas.has(m[1] + '|' + m[2])) continue;
-      let pos = 0;
-      for (const x of l.slice(0, 40)) {
-        const a = money(x && x.v);
-        if (!Number.isFinite(a)) { skip('budget_items', 'célula ' + k + ', item ' + pos); continue }
-        add('budget_items', { row_id: Number(m[1]), month: m[2] + '-01', pos: pos++, amount: a, description: text(x.d, 60) });
+        const L = (Array.isArray(PI[id + '|' + mes]) ? PI[id + '|' + mes] : []).slice(0, 40).map(x => ({ v: money(x && x.v), d: text(x && x.d, 60) })).filter(x => Number.isFinite(x.v));
+        if (!L.length) { add('budget_plan', { row_id: id, month: mes + '-01', pos: 0, planned: p, description: '' }); continue }
+        const df = Math.round((p - L.reduce((a, x) => a + x.v, 0)) * 100) / 100;
+        if (Math.abs(df) >= 0.01) L.push({ v: df, d: 'Ajuste feito fora da planilha' });
+        L.forEach((x, pos) => add('budget_plan', { row_id: id, month: mes + '-01', pos, planned: x.v, description: x.d }));
       }
     }
 
@@ -1142,7 +1135,9 @@ body.dragging{-webkit-user-select:none;user-select:none}
     for (const r of T.invoice_payments || []) S.fp[r.card_id + '|' + r.month.slice(0, 7)] = { d: r.paid_on, v: r.amount };
 
     const plan = {};
-    for (const p of T.budget_plan || []) (plan[p.row_id] = plan[p.row_id] || {})[p.month.slice(0, 7)] = p.planned;
+    const cel = {};   // linhas de cada célula (banco antigo: uma só, sem pos)
+    for (const p of T.budget_plan || []) (cel[p.row_id + '|' + p.month.slice(0, 7)] = cel[p.row_id + '|' + p.month.slice(0, 7)] || []).push(p);
+    for (const [k, l] of Object.entries(cel)) { const [rid, mes] = k.split('|'); (plan[rid] = plan[rid] || {})[mes] = Math.round(l.reduce((a, p) => a + Number(p.planned), 0) * 100) / 100 }
     S.sheet = L('budget_rows').map(r => {
       const o = Object.assign({}, r.extra, { id: r.id, name: r.name, v: plan[r.id] || {} });
       put(o, 'cat', r.category); if (r.kind === 'in') o.k = 'in'; flag(o, 'p', r.is_parcel); put(o, 'cx', r.cashbox_id); put(o, 'sid', r.installment_group);
@@ -1169,11 +1164,9 @@ body.dragging{-webkit-user-select:none;user-select:none}
       if (cfg.budget_legacy) { S.bud = cfg.budget_legacy.bud || {}; S.budm = cfg.budget_legacy.budm || {} }
       if (cfg.pluggy) Object.assign(S, cfg.pluggy);
     }
-    // itens do Plan: os da tabela budget_items valem; os de user_settings.extra (banco antigo) ficam para o que a tabela não tem
-    const it = {};
-    for (const r of T.budget_items || []) (it[r.row_id + '|' + r.month.slice(0, 7)] = it[r.row_id + '|' + r.month.slice(0, 7)] || []).push(r);
+    // itens do Plan: célula com mais de uma linha ou com descrição; os de user_settings.extra (banco antigo) ficam para o que o Plan não tem
     S.pitems = obj(S.pitems);
-    for (const [k, l] of Object.entries(it)) S.pitems[k] = l.sort((a, b) => a.pos - b.pos).map(r => ({ v: Number(r.amount), d: r.description || '' }));
+    for (const [k, l] of Object.entries(cel)) if (l.length > 1 || l.some(p => p.description)) S.pitems[k] = l.slice().sort((a, b) => (a.pos || 0) - (b.pos || 0)).map(p => ({ v: Number(p.planned), d: p.description || '' }));
     return S;
   }
 
@@ -1219,7 +1212,7 @@ const EMO_DEF='🏷️',EMO_CX='💰';
 let recF='all';
 // Lançamentos do mês: ordenação ('d' = data da compra, padrão; 'v' = valor). Também no topo, para existir antes do primeiro render.
 let lsort='d';
-let SB_ITEMS=false;   // o banco já tem a tabela budget_items? (sabe-se no load_all); até lá os itens do Plan vão em user_settings.extra
+let SB_ITEMS=false;   // budget_plan do banco já tem pos/description (uma linha por item)? Sabe-se no load_all; até lá os itens do Plan vão em user_settings.extra
 function recFok(x){return recF==='all'||(recF==='fatura')===(x.kind==='fatura')}
 function srcTag(x){
   if(x.kind==='fatura'){const c=S.cards.find(c=>c.id===x.card),n=c?c.name:(x.bk||'');return `<span class="srcb cd">Cartão${n?' '+esc(n):''}</span>`}
@@ -1644,7 +1637,7 @@ function paintPlan(){
   document.querySelectorAll('#sh td[data-tp]').forEach(td=>{const [kd,c]=td.dataset.tp.split('|'),v=MES.reduce((a,_,i)=>a+plan(kd,c,mk(i)),0);td.textContent=v?sgn(kd)+fz(v):''});
   totals();
 }
-// itens do Plan por célula: S.pitems['<id da linha da planilha>|2026-12']=[{v:700,d:'Compra do mês'},{v:150,d:'Ceia'}] (no Supabase: tabela budget_items).
+// itens do Plan por célula: S.pitems['<id da linha da planilha>|2026-12']=[{v:700,d:'Compra do mês'},{v:150,d:'Ceia'}] (no Supabase: uma linha por item em budget_plan).
 // A linha é a "própria" da categoria (primeira que não é de parcela; a mesma que setPlanExact grava). O valor continua em S.sheet
 // (soma dos itens = parte própria do Plan; parcelas ficam nas linhas p). Só guarda itens quando há mais de um ou alguma descrição.
 const piRow=(kd,c)=>piRows(kd,c).find(r=>!r.p);
@@ -1662,7 +1655,7 @@ function piView(kd,c,k){
 }
 // tira itens de linhas que não existem mais (categoria ou caixinha excluída)
 function piPrune(){if(!S.pitems)return;const ids=new Set(S.sheet.map(r=>String(r.id)));Object.keys(S.pitems).forEach(x=>{if(!ids.has(x.split('|')[0]))delete S.pitems[x]})}
-// chaves antigas ('out|Mercado|2026-12', antes da tabela budget_items) viram '<id da linha>|2026-12'
+// chaves antigas ('out|Mercado|2026-12', formato de antes da tabela) viram '<id da linha>|2026-12'
 function piMig(){if(!S.pitems)return 0;let ch=0;Object.keys(S.pitems).forEach(x=>{const m=x.match(/^(in|out|cx)\|(.+)\|(\d{4}-\d{2})$/);if(!m)return;const r=piRow(m[1],m[2]);if(r&&!S.pitems[r.id+'|'+m[3]])S.pitems[r.id+'|'+m[3]]=S.pitems[x];delete S.pitems[x];ch=1});return ch}
 // grava a parte própria do mês k (sem mexer nas parcelas)
 const piSetOwn=(kd,c,k,v)=>setPlanExact(kd,c,k,Math.round((v+piPar(kd,c,k).reduce((a,x)=>a+x.v,0))*100)/100);
@@ -2696,7 +2689,7 @@ async function pullSB(){
   try{
     if(!sbSnap)sbSnap=sbSnapLoad(cu.uid);
     if(sbSnap&&isSynced()&&isDirty())await sendSB();   // o que ficou pendente (offline) vai primeiro
-    const t=await SB.load();SB_ITEMS='budget_items' in t;
+    const t=await SB.load();SB_ITEMS=!(t.budget_plan&&t.budget_plan.length&&!('pos' in t.budget_plan[0]));
     if(Object.values(t).every(a=>!a.length)){
       if(!emptyS(S)){
         if(confirm('A nuvem (Supabase) está vazia e este aparelho tem dados. Enviar para a nuvem?\n\nOK = enviar. Cancelar = manter só neste aparelho.')){sbSnap={};await sendSB()}
