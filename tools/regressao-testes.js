@@ -287,5 +287,13 @@
     const ok=teclado&&a&&b&&m1&&grava&&reabre&&neg;
     return{ok,d:'teclado:'+teclado+' 2590→'+a+' letras→'+b+' milhar→'+m1+' grava:'+grava+' reabre:'+reabre+' ajuste negativo:'+neg+' ('+antes+')'};
   });
+  await t('R111','Resumo: os resultados de despesas e receitas ficam lado a lado logo abaixo do painel, e tocar em cada um leva ao card correspondente (Despesas, Receitas)',async()=>{
+    tab('res');setM(cur);window.scrollTo(0,0);await wait(50);
+    const ordem=[...$('res').children].map(x=>x.id),lugar=ordem.indexOf('res2')===ordem.indexOf('tape')+1&&$('tp2').parentNode.id==='res2'&&$('tp3').parentNode.id==='res2';
+    const vai=async(id,alvo)=>{window.scrollTo(0,0);await wait(50);$(id).click();await wait(900);const r=$(alvo).getBoundingClientRect();return r.top>=-2&&r.top<innerHeight/2&&window.scrollY>0};
+    const d=await vai('tp2','ocard'),r=await vai('tp3','rcard');
+    window.scrollTo(0,0);await wait(50);$('tp3').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await wait(900);const tecla=$('rcard').getBoundingClientRect().top<innerHeight/2;
+    return{ok:lugar&&d&&r&&tecla,d:'lugar:'+lugar+' despesas:'+d+' receitas:'+r+' Enter:'+tecla};
+  });
   return R;
 })()

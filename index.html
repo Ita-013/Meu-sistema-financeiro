@@ -480,6 +480,15 @@ body.dragging{-webkit-user-select:none;user-select:none}
 #sh:has(.cur) tfoot td.neg:not(.cur):is(.m0,.m1){color:color-mix(in srgb,var(--out) 50%,transparent)}
 #sh:has(.cur) td.pl:not(.cur) input{color:color-mix(in srgb,var(--sh-pl) 60%,transparent)!important}
 #sh:has(.cur) td.ro:not(.cur)::after{opacity:.5}
+/* resultados de despesas e receitas lado a lado, logo abaixo do painel do topo */
+.res2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.res2 .top2{margin:0;padding:10px 11px;min-width:0;cursor:pointer}
+.res2 .hd2{flex-direction:column;align-items:flex-start;gap:0;padding-bottom:6px}
+.res2 .hd2>div{display:contents}
+.res2 .lab2{order:0;font-size:.66rem}
+.res2 .hd2>b{order:1;text-decoration:underline;text-underline-offset:3px;font-size:clamp(1rem,4.6vw,1.2rem);margin:4px 0 1px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.res2 .hd2 small{order:2;margin:0;font-size:.72rem;color:var(--mu)}
+.res2 .rw2{padding:6px 0;font-size:.74rem;gap:6px}
 .themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-bottom:6px}
 .tmb{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px;min-height:44px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);font-weight:600;font-size:.88rem}
 .tmb[aria-pressed=true]{border:2px solid var(--in);color:var(--in);padding:9px 5px}
@@ -587,16 +596,15 @@ body.dragging{-webkit-user-select:none;user-select:none}
     <div class="bx cx" id="cxbx" role="button" tabindex="0" aria-label="Caixinhas: ver a aba Caixinhas"><div class="bt">Caixinhas</div><span class="bv" id="cxv"></span><div class="bs"><span>Guardado <i id="cxg"></i></span><span>Retirado <i id="cxr"></i></span></div></div>
   </div>
 </section>
+  <div class="res2" id="res2"><div class="top2" id="tp2" data-go="ocard" role="button" tabindex="0" aria-label="Resultado das despesas: ir para Despesas"><div class="hd2"><div><div class="lab2">Despesas</div><small id="sdl"></small></div><b id="sd"></b></div><div class="rw2"><span>Gasto</span><b id="rt"></b></div><div class="rw2"><span>Orçado</span><b id="ot"></b></div></div><div class="top2" id="tp3" data-go="rcard" role="button" tabindex="0" aria-label="Resultado das receitas: ir para Receitas"><div class="hd2"><div><div class="lab2">Receitas</div><small id="dfl"></small></div><b id="di"></b></div><div class="rw2"><span>Recebido</span><b id="ri"></b></div><div class="rw2"><span>Previsto</span><b id="pi"></b></div></div></div>
   <div class="card" id="vcard"><h2>Próximos vencimentos<button class="inf" type="button" aria-label="Ajuda" data-tip="As 5 contas em aberto mais próximas do vencimento: compromissos e faturas de cartão. No mês atual, as atrasadas de meses anteriores aparecem primeiro.&#10;Pagar em um compromisso cria o lançamento e marca como pago. Pagar em uma fatura marca a fatura como paga, e ela passa a contar em Despesas.&#10;Toque na linha para editar. A lista completa fica em Lançamentos > Compromissos.">i</button></h2><div id="vl"></div></div>
   <div class="card" id="ocard">
     <h2>Despesas<button class="inf" type="button" aria-label="Ajuda" data-tipid="ocn">i</button><span class="oced" id="oced"></span></h2>
-    <div class="top2" id="tp2"><div class="hd2"><div><div class="lab2">Resultado</div><small id="sdl"></small></div><b id="sd"></b></div><div class="rw2"><span>Gasto</span><b id="rt"></b></div><div class="rw2"><span>Orçado</span><b id="ot"></b></div></div>
     <span id="ocn" hidden></span>
     <ul id="cats"></ul>
   </div>
   <div class="card" id="rcard">
     <h2>Receitas<button class="inf" type="button" aria-label="Ajuda" data-tip="Toque no nome de uma categoria para ver os lançamentos dela. O previsto vem das entradas da aba Orçamentos. Os ressarcimentos não entram aqui: eles abatem a despesa que você pagou por outras pessoas. Valores que voltam de caixinhas também ficam de fora.&#10;Toque em Editar para mudar emoji, nome e previsto de cada receita (o previsto vale só para o mês escolhido).">i</button><span class="oced" id="iced"></span></h2>
-    <div class="top2" id="tp3"><div class="hd2"><div><div class="lab2">Resultado</div><small id="dfl"></small></div><b id="di"></b></div><div class="rw2"><span>Recebido</span><b id="ri"></b></div><div class="rw2"><span>Previsto</span><b id="pi"></b></div></div>
     <ul id="icats"></ul>
   </div>
   <div class="card" id="fcard">
@@ -2351,7 +2359,7 @@ $('icats').addEventListener('click',e=>{
   const d=e.target.closest('[data-i]');if(d&&!e.target.closest('.dt')){openIn=openIn===d.dataset.i?null:d.dataset.i;render()}
 });
 {const gc=()=>document.querySelector('nav [data-t=cxs]').click(),cb=$('cxbx');cb.addEventListener('click',gc);cb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();gc()}})}
-document.querySelectorAll('.tape [data-go]').forEach(x=>{
+document.querySelectorAll('.tape [data-go],#res2 [data-go]').forEach(x=>{   // valores do topo levam ao card correspondente
   const go=()=>{document.querySelector('nav [data-t=res]').click();const t=$(x.dataset.go);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};
   x.addEventListener('click',go);x.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
 });

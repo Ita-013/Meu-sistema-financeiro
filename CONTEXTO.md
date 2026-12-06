@@ -9,7 +9,7 @@ Sistema de finanças pessoais em página web, arquivo único `index.html`. Uso p
 
 ## Mapa (nomes de função; ache com `grep -n "function nome" index.html`)
 - Base: `S`, `persist`, `norm`, `toast`, `askDel`, `fillCats`, `MONEY`/`num` (máscara de valor).
-- Resumo: `render` (cálculo do Sobrou em `bal`), `detail`, `renderFat`/`detailFat`, `renderOced`/`ocApply` (card Despesas), `renderIced`/`icApply` (card Receitas).
+- Resumo: `render` (cálculo do Sobrou em `bal`), resultados de despesas e receitas lado a lado em `#res2` logo abaixo do painel (`#tp2`/`#tp3`; ids e cálculo iguais, só mudaram de lugar; `data-go` leva ao card, mesmo código dos valores do painel), `detail`, `renderFat`/`detailFat`, `renderOced`/`ocApply` (card Despesas), `renderIced`/`icApply` (card Receitas).
 - Lançamentos: `openEt`/`etDel`, `parUI`/`parPrev`; ordenação `lsort` (declarada no topo).
 - Compromissos: `occ`/`fatOcc`, `renderComp`, `openForm`, `recvOf`.
 - Orçamentos: `renderSheet`, `setPlan`/`setCell`, `bAt`, `renameCat`, `dstart`/`dmove`/`dend`; itens da célula Plan: `S.pitems` (chave `<id da linha>|AAAA-MM`; no banco, linhas da `budget_plan`), pop-up `#pim` (`piOpen`/`piSave`/`piView`/`piPar`/`piSetOwn`/`piRow`/`piPrune`/`piMig`); lançamentos do Real: pop-up `#rrm` (`rrOpen`/`rrTx`, célula `td[data-rr]`); pop-up do Real da caixinha: `cxrOpen`/`cxrShow` (`#cxrm`; `#cxr` já é do Resumo).
@@ -48,6 +48,7 @@ Sistema de finanças pessoais em página web, arquivo único `index.html`. Uso p
 - 06/12/2026: itens do Plan na própria `budget_plan`, uma linha por item (`tools/005-plan-itens.sql`, que substitui a `budget_items` do `004`; testado em Postgres local com app novo, antigo e do 004); chave por id da linha da planilha (renomear não mexe mais).
 - 06/12/2026: contraste suave: números em Inter no app todo; tema escuro com `--ink` #E2E8F0, `--in` #34D399, `--out` #FB7185 (e `--tape-ink`/`--t-in`/`--t-out`); números um degrau mais leves (800→700, 700→600, `<b>` sem peso → 600); planilha com Real 500, meses fora do período esmaecidos e status como ponto.
 - 06/12/2026: valores dos itens do Plan entram na máscara `MONEY` (formato 1.234,56, teclado numérico; `piFz` usa `num`), mantendo o sinal de menos; R110.
+- 06/12/2026: Resumo: os blocos de resultado (despesas: sobra do orçado; receitas: a mais que o previsto) saem dos cards e ficam lado a lado logo abaixo do painel do topo (`#res2`); tocar em cada um leva ao card correspondente; R111.
 - 06/12/2026: incidente: a 1ª sincronização da versão com `pos` apagou o Plan de uma conta (sem backup no Supabase Free); recuperado pela cópia local do celular (estado de 05/12 22:52); perdidas as edições do Plan de 06/12 feitas no PC. Corrigido no banco (`apply_changes` sem curinga) e no app (`Mapa.diff` normaliza a foto antiga; R109).
 
 ## Pendências

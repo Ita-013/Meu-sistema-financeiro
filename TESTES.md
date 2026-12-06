@@ -63,6 +63,7 @@ Regra: **bug novo corrigido = teste novo aqui e em `regressao-testes.js`**, com 
 | R108 | Planilha: tocar no Real abre os lançamentos do mês da categoria; soma bate com a célula; compra no cartão mostra o vencimento da fatura; tocar num lançamento abre a edição; "Ver itens do Plan" leva ao pop-up do Plan; receitas iguais; caixinha mantém o pop-up próprio | 06/12: pedido de saber do que é feito o Real pela aba Orçamentos |
 | R109 | Supabase: foto antiga do Plan (sem `pos`) contra o formato novo não gera exclusão nem reenvio; apagar de verdade manda a chave completa | 06/12: a 1ª sincronização da versão com `pos` apagou o Plan de uma conta (diff contra a foto antiga + "apagar sem pos = célula inteira") |
 | R110 | Itens do Plan seguem a máscara de moeda (dígitos pela direita, 1.234,56, teclado numérico) e o ajuste negativo mantém o sinal | 06/12: os valores do pop-up do Plan ficavam fora do padrão (sem máscara, sem separador de milhar) |
+| R111 | Resultados de despesas e receitas lado a lado abaixo do painel; tocar (ou Enter) leva ao card correspondente | 06/12: resultados movidos para o topo do Resumo, com atalho para cada card |
 
 As duas falhas de hoje (R72 e R74) são mudanças visuais: esperam aprovação.
 
