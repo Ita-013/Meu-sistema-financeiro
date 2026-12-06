@@ -116,9 +116,8 @@ begin
       if cardinality(pk_sem_user) = 0 then
         cond := 'true';
       else
-        -- pos vazio (versão antiga do app apagando a célula inteira) vale para todos os itens da célula
-        select string_agg(case when c = 'pos' then format('(x.%1$I is null or d.%1$I = x.%1$I)', c) else format('d.%1$I = x.%1$I', c) end, ' and ')
-          into cond from unnest(pk_sem_user) c;
+        -- toda coluna da chave tem de bater; chave incompleta (ex.: budget_plan sem pos) não apaga nada
+        select string_agg(format('d.%1$I = x.%1$I', c), ' and ') into cond from unnest(pk_sem_user) c;
       end if;
       execute format(
         'delete from public.%I d using jsonb_populate_recordset(null::public.%I, $1) x '

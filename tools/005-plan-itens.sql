@@ -6,7 +6,9 @@
 --   2) se existir a tabela budget_items (004), os itens dela passam para a budget_plan e ela é removida;
 --   3) chave primária da budget_plan passa a ser (user_id, row_id, month, pos);
 --   4) gatilho de compatibilidade: app antigo que manda a célula sem pos/description grava o item 0;
---   5) recria as funções do 002 e do 003 (sem budget_items; apagar com pos vazio apaga a célula inteira).
+--   5) recria as funções do 002 e do 003 (sem budget_items; apagar com chave incompleta não apaga nada).
+-- ATENÇÃO (06/12): a 1ª versão deste script fazia "apagar sem pos = célula inteira"; isso, somado ao diff do app contra a
+-- foto antiga (sbSnap), apagou o Plan de uma conta. Corrigido aqui e no 002; o app também normaliza a foto (mapa.js, fix).
 -- =====================================================================
 
 alter table public.budget_plan add column if not exists pos smallint not null default 0;
@@ -174,9 +176,8 @@ begin
       if cardinality(pk_sem_user) = 0 then
         cond := 'true';
       else
-        -- pos vazio (versão antiga do app apagando a célula inteira) vale para todos os itens da célula
-        select string_agg(case when c = 'pos' then format('(x.%1$I is null or d.%1$I = x.%1$I)', c) else format('d.%1$I = x.%1$I', c) end, ' and ')
-          into cond from unnest(pk_sem_user) c;
+        -- toda coluna da chave tem de bater; chave incompleta (ex.: budget_plan sem pos) não apaga nada
+        select string_agg(format('d.%1$I = x.%1$I', c), ' and ') into cond from unnest(pk_sem_user) c;
       end if;
       execute format(
         'delete from public.%I d using jsonb_populate_recordset(null::public.%I, $1) x '

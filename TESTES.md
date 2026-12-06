@@ -61,6 +61,7 @@ Regra: **bug novo corrigido = teste novo aqui e em `regressao-testes.js`**, com 
 | R106 | Supabase: link do e-mail abre a tela de criar senha (convite/nova senha); 8 caracteres e senhas iguais; link vencido reconhecido; fecha e abre os dados ao salvar | 20/11: sem senha no Supabase, convite e "esqueci a senha" não funcionariam |
 | R107 | Planilha: tocar no Plan abre o pop-up de itens (valor + descrição, nenhum campo focado); soma vira o Plan; parcelas fixas; mês vazio copia os itens até dezembro e editar muda só o mês; Plan alterado fora vira ajuste; remover pede confirmação; Resumo, renomear, backup e Supabase (uma linha por item na `budget_plan` com `pos`/`description`, soma = Plan, diferença vira ajuste; banco antigo guarda em `extra`; chave antiga convertida); texto escapado | 06/12: pedido de lançar várias coisas na mesma célula, com descrição |
 | R108 | Planilha: tocar no Real abre os lançamentos do mês da categoria; soma bate com a célula; compra no cartão mostra o vencimento da fatura; tocar num lançamento abre a edição; "Ver itens do Plan" leva ao pop-up do Plan; receitas iguais; caixinha mantém o pop-up próprio | 06/12: pedido de saber do que é feito o Real pela aba Orçamentos |
+| R109 | Supabase: foto antiga do Plan (sem `pos`) contra o formato novo não gera exclusão nem reenvio; apagar de verdade manda a chave completa | 06/12: a 1ª sincronização da versão com `pos` apagou o Plan de uma conta (diff contra a foto antiga + "apagar sem pos = célula inteira") |
 
 As duas falhas de hoje (R72 e R74) são mudanças visuais: esperam aprovação.
 

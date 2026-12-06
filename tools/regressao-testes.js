@@ -267,5 +267,12 @@
     const cxi=!document.querySelector('#sh td[data-cxr][data-rr]');
     const ok=abre&&bate&&cart&&edita&&plano&&rec&&cxi;
     return{ok,d:c+': '+linhas+' lançamento(s), '+soma+'; abre:'+abre+' bate:'+bate+' cartão:'+cart+' edição:'+edita+' plan:'+plano+' receita:'+rec+' caixinha intacta:'+cxi}});
+  await t('R109','Supabase: foto antiga (sbSnap com budget_plan sem pos/description) contra o formato novo não gera exclusão nem reenvio do Plan; célula realmente apagada continua sendo apagada',()=>{
+    const novo=Mapa.toRows(core()).tables,velho=Object.assign({},novo,{budget_plan:novo.budget_plan.filter(r=>r.pos===0).map(r=>({row_id:r.row_id,month:r.month,planned:r.planned}))});
+    const so=novo.budget_plan.filter(r=>r.pos>0||r.description).length===0;   // nos dados de teste, sem itens: a foto antiga equivale à nova
+    const d=Mapa.diff(velho,novo),bp=(d.upserts.budget_plan||[]).length+(d.deletes.budget_plan||[]).length;
+    const um=novo.budget_plan[0],sem=Object.assign({},novo,{budget_plan:novo.budget_plan.slice(1)}),d2=Mapa.diff(velho,sem),del=d2.deletes.budget_plan||[];
+    const apaga=del.length===1&&del[0].row_id===um.row_id&&del[0].month===um.month&&del[0].pos===0;   // a exclusão leva a chave completa (com pos)
+    return{ok:(!so||bp===0)&&apaga,d:'células '+novo.budget_plan.length+'; diff foto antiga x nova: '+bp+' mudança(s) no Plan; apagar 1 célula manda '+del.length+' exclusão com pos='+(del[0]&&del[0].pos)}});
   return R;
 })()
