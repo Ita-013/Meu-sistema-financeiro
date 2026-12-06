@@ -867,7 +867,8 @@ body.dragging{-webkit-user-select:none;user-select:none}
 <script>/*MAPA:INI*/
 // Conversão entre o estado do app (S) e as linhas das tabelas do Supabase (tools/schema.sql).
 //
-//   toRows(S)        S -> { tables, skipped, warns, arredondados }   (valida; o que o banco recusaria NÃO entra)
+//   toRows(S, opt)   S -> { tables, skipped, warns, arredondados }   (valida; o que o banco recusaria NÃO entra)
+//                    opt.itensNoExtra: itens do Plan (S.pitems) vão em user_settings.extra, para banco sem a tabela budget_items
 //   fromRows(tables) linhas -> S                                      (o inverso; carregue cada tabela ordenada por id)
 //   diff(a, b)       { upserts, deletes, n }  o que mudou entre dois conjuntos de linhas (envio incremental)
 //   applyDiff(t, d)  aplica um diff sobre um conjunto de linhas (usado nos testes e para avançar o "último estado enviado")
@@ -889,12 +890,12 @@ body.dragging{-webkit-user-select:none;user-select:none}
   const RST_INV = { pendente: 'pend', conciliada: 'done', ignorada: 'ign' };
 
   const TABELAS = ['cards', 'cashboxes', 'cashbox_movements', 'transactions', 'tx_reimbursements', 'commitments', 'recurring_commitments',
-    'invoice_payments', 'budget_rows', 'budget_plan', 'reconciliation', 'rules', 'categories', 'user_settings'];
+    'invoice_payments', 'budget_rows', 'budget_plan', 'budget_items', 'reconciliation', 'rules', 'categories', 'user_settings'];
 
   const PK = {
     cards: ['id'], cashboxes: ['id'], cashbox_movements: ['id'], transactions: ['id'], tx_reimbursements: ['tx_id', 'id'],
     commitments: ['id'], recurring_commitments: ['id'], invoice_payments: ['card_id', 'month'], budget_rows: ['id'],
-    budget_plan: ['row_id', 'month'], reconciliation: ['id'], rules: ['key'], categories: ['kind', 'name'], user_settings: [],
+    budget_plan: ['row_id', 'month'], budget_items: ['row_id', 'month', 'pos'], reconciliation: ['id'], rules: ['key'], categories: ['kind', 'name'], user_settings: [],
   };
 
   // colunas de cada tabela, com o tipo SQL (o gerador de .sql precisa do tipo; o resto do código só usa o nome)
@@ -911,6 +912,7 @@ body.dragging{-webkit-user-select:none;user-select:none}
     invoice_payments: [['card_id', 'bigint'], ['month', 'date'], ['paid_on', 'date'], ['amount', 'numeric']],
     budget_rows: [['id', 'bigint'], ['name', 'text'], ['category', 'text'], ['kind', 'text'], ['is_parcel', 'boolean'], ['cashbox_id', 'bigint'], ['installment_group', 'bigint'], ['extra', 'jsonb']],
     budget_plan: [['row_id', 'bigint'], ['month', 'date'], ['planned', 'numeric']],
+    budget_items: [['row_id', 'bigint'], ['month', 'date'], ['pos', 'smallint'], ['amount', 'numeric'], ['description', 'text']],
     reconciliation: [['id', 'text'], ['date', 'date'], ['type', 'text'], ['amount', 'numeric'], ['description', 'text'], ['status', 'text'], ['kind', 'text'], ['card_id', 'bigint'],
       ['installment_n', 'smallint'], ['installment_total', 'smallint'], ['counterparty', 'text'], ['bank', 'text'], ['bill_date', 'date'], ['is_duplicate', 'boolean'],
       ['reason', 'text'], ['new_description', 'text'], ['tx_id', 'bigint'], ['linked', 'boolean'], ['from_pluggy', 'boolean'], ['extra', 'jsonb']],
@@ -938,8 +940,8 @@ body.dragging{-webkit-user-select:none;user-select:none}
   }
 
   // ---------- S -> linhas ----------
-  function toRows(S) {
-    S = obj(S);
+  function toRows(S, opt) {
+    S = obj(S); opt = obj(opt);
     const skipped = {}, warns = [];
     let arredondados = 0;
     const skip = (t, msg) => (skipped[t] = skipped[t] || []).push(msg);
@@ -1040,7 +1042,7 @@ body.dragging{-webkit-user-select:none;user-select:none}
     }
 
     // planilha de orçamentos
-    const rowIds = new Set();
+    const rowIds = new Set(), celulas = new Set();
     for (const r of arr(S.sheet)) {
       const id = num(r && r.id);
       if (!r || !Number.isFinite(id) || !String(r.name || '').trim()) { skip('budget_rows', 'id ' + (r && r.id)); continue }
@@ -1051,7 +1053,20 @@ body.dragging{-webkit-user-select:none;user-select:none}
       for (const [mes, val] of Object.entries(obj(r.v))) {
         const p = money(val);
         if (!isMonth(mes) || !Number.isFinite(p)) { skip('budget_plan', 'linha ' + id + ', mês ' + mes); continue }
-        add('budget_plan', { row_id: id, month: mes + '-01', planned: p });
+        add('budget_plan', { row_id: id, month: mes + '-01', planned: p }); celulas.add(id + '|' + mes);
+      }
+    }
+    // itens do Plan (S.pitems['<id da linha>|AAAA-MM'] = [{v, d}]): uma linha por item, filha da célula em budget_plan.
+    // Célula que não existe mais (Plan zerado fora do pop-up) fica de fora sem aviso: o banco apagaria os itens junto com ela.
+    if (!opt.itensNoExtra) for (const [k, l] of Object.entries(obj(S.pitems))) {
+      const m = /^(\d+)\|(\d{4}-(?:0[1-9]|1[0-2]))$/.exec(k);
+      if (!m || !Array.isArray(l)) { skip('budget_items', 'chave ' + String(k).slice(0, 40)); continue }
+      if (!celulas.has(m[1] + '|' + m[2])) continue;
+      let pos = 0;
+      for (const x of l.slice(0, 40)) {
+        const a = money(x && x.v);
+        if (!Number.isFinite(a)) { skip('budget_items', 'célula ' + k + ', item ' + pos); continue }
+        add('budget_items', { row_id: Number(m[1]), month: m[2] + '-01', pos: pos++, amount: a, description: text(x.d, 60) });
       }
     }
 
@@ -1082,7 +1097,7 @@ body.dragging{-webkit-user-select:none;user-select:none}
 
     // configurações (o que não é lista)
     const tratados = ['tx', 'cards', 'cx', 'comp', 'cfix', 'fp', 'sheet', 'cats', 'rules', 'rec', 'myname', 'ord', 'emo', 'goal', 'bud', 'budm',
-      'pgItems', 'pgCred', 'pgHook', 'ts', 'cts', 'sh', 'app', 'version', 'exportedAt'];   // ts/cts/sh: controle de sincronização do Firebase
+      'pgItems', 'pgCred', 'pgHook', 'ts', 'cts', 'sh', 'app', 'version', 'exportedAt'].concat(opt.itensNoExtra ? [] : ['pitems']);   // ts/cts/sh: controle de sincronização do Firebase
     const pluggy = ['pgItems', 'pgCred', 'pgHook'].reduce((o, k) => (S[k] !== undefined ? (o[k] = S[k], o) : o), {});
     const legado = (Object.keys(obj(S.bud)).length || Object.keys(obj(S.budm)).length) ? { bud: obj(S.bud), budm: obj(S.budm) } : null;
     add('user_settings', { my_name: S.myname ? text(S.myname, 60) : null, ord: Object.keys(obj(S.ord)).length ? S.ord : { fx: [], vr: [] }, emoji: obj(S.emo),
@@ -1154,6 +1169,11 @@ body.dragging{-webkit-user-select:none;user-select:none}
       if (cfg.budget_legacy) { S.bud = cfg.budget_legacy.bud || {}; S.budm = cfg.budget_legacy.budm || {} }
       if (cfg.pluggy) Object.assign(S, cfg.pluggy);
     }
+    // itens do Plan: os da tabela budget_items valem; os de user_settings.extra (banco antigo) ficam para o que a tabela não tem
+    const it = {};
+    for (const r of T.budget_items || []) (it[r.row_id + '|' + r.month.slice(0, 7)] = it[r.row_id + '|' + r.month.slice(0, 7)] || []).push(r);
+    S.pitems = obj(S.pitems);
+    for (const [k, l] of Object.entries(it)) S.pitems[k] = l.sort((a, b) => a.pos - b.pos).map(r => ({ v: Number(r.amount), d: r.description || '' }));
     return S;
   }
 
@@ -1199,6 +1219,7 @@ const EMO_DEF='🏷️',EMO_CX='💰';
 let recF='all';
 // Lançamentos do mês: ordenação ('d' = data da compra, padrão; 'v' = valor). Também no topo, para existir antes do primeiro render.
 let lsort='d';
+let SB_ITEMS=false;   // o banco já tem a tabela budget_items? (sabe-se no load_all); até lá os itens do Plan vão em user_settings.extra
 function recFok(x){return recF==='all'||(recF==='fatura')===(x.kind==='fatura')}
 function srcTag(x){
   if(x.kind==='fatura'){const c=S.cards.find(c=>c.id===x.card),n=c?c.name:(x.bk||'');return `<span class="srcb cd">Cartão${n?' '+esc(n):''}</span>`}
@@ -1478,7 +1499,7 @@ function importText(txt){
   const cts=o.cats&&typeof o.cats==='object'?{out:okc(o.cats.out),in:okc(o.cats.in)}:{out:[],in:[]};
   const cds=(Array.isArray(o.cards)?o.cards:[]).filter(c=>c&&typeof c.name==='string'&&c.name.trim()).map((c,i)=>({id:Number.isFinite(c.id)?c.id:Date.now()+i+7000,name:c.name.trim().slice(0,30),...(typeof c.pg==='string'&&c.pg?{pg:c.pg.slice(0,80)}:{}),...(typeof c.col==='string'&&/^#[0-9A-Fa-f]{6}$/.test(c.col)?{col:c.col.toUpperCase()}:{}),...(c.cl>=1&&c.cl<=31&&c.dd>=1&&c.dd<=31?{cl:c.cl|0,dd:c.dd|0}:{})}));
   const emoIn={};if(o.emo&&typeof o.emo==='object')Object.entries(o.emo).forEach(([k,v])=>{const e=emoClean(v);if(e&&k.length<=40)emoIn[k]=e});
-  const piIn={};if(o.pitems&&typeof o.pitems==='object')Object.entries(o.pitems).forEach(([k,l])=>{if(k.length<=80&&/^(in|out|cx)\|.+\|\d{4}-\d{2}$/.test(k)&&Array.isArray(l)){const a=l.filter(x=>x&&isFinite(Number(x.v))).slice(0,40).map(x=>({v:Math.round(Number(x.v)*100)/100,d:String(x.d||'').slice(0,60)}));if(a.length)piIn[k]=a}});
+  const piIn={};if(o.pitems&&typeof o.pitems==='object')Object.entries(o.pitems).forEach(([k,l])=>{if(k.length<=80&&/^(\d+|(in|out|cx)\|.+)\|\d{4}-\d{2}$/.test(k)&&Array.isArray(l)){const a=l.filter(x=>x&&isFinite(Number(x.v))).slice(0,40).map(x=>({v:Math.round(Number(x.v)*100)/100,d:String(x.d||'').slice(0,60)}));if(a.length)piIn[k]=a}});
   const replace=document.querySelector('input[name=bm]:checked').value==='replace';
   const fpIn={};if(o.fp&&typeof o.fp==='object')Object.entries(o.fp).forEach(([k,v])=>{if(/^\d+\|\d{4}-\d{2}$/.test(k)&&v&&typeof v==='object')fpIn[k]={d:/^\d{4}-\d{2}-\d{2}$/.test(v.d)?v.d:today(),v:Number(v.v)||0}});
   const rlIn={};if(o.rules&&typeof o.rules==='object')Object.entries(o.rules).forEach(([k,r])=>{if(k.length<=80&&r&&typeof r.cat==='string')rlIn[k]={cat:r.cat.slice(0,30),pay:PAYS.includes(r.pay)?r.pay:'',...(Number.isFinite(r.card)?{card:r.card}:{})}});
@@ -1623,9 +1644,11 @@ function paintPlan(){
   document.querySelectorAll('#sh td[data-tp]').forEach(td=>{const [kd,c]=td.dataset.tp.split('|'),v=MES.reduce((a,_,i)=>a+plan(kd,c,mk(i)),0);td.textContent=v?sgn(kd)+fz(v):''});
   totals();
 }
-// itens do Plan por célula: S.pitems['out|Mercado|2026-12']=[{v:700,d:'Compra do mês'},{v:150,d:'Ceia'}] (in/out/cx + categoria ou id da caixinha + mês).
-// O valor continua em S.sheet (soma dos itens = parte própria do Plan; parcelas ficam nas linhas p). Só guarda itens quando há mais de um ou alguma descrição.
-const piK=(kd,c,k)=>kd+'|'+c+'|'+k,piHas=(kd,c,k)=>!!(S.pitems&&S.pitems[piK(kd,c,k)]);
+// itens do Plan por célula: S.pitems['<id da linha da planilha>|2026-12']=[{v:700,d:'Compra do mês'},{v:150,d:'Ceia'}] (no Supabase: tabela budget_items).
+// A linha é a "própria" da categoria (primeira que não é de parcela; a mesma que setPlanExact grava). O valor continua em S.sheet
+// (soma dos itens = parte própria do Plan; parcelas ficam nas linhas p). Só guarda itens quando há mais de um ou alguma descrição.
+const piRow=(kd,c)=>piRows(kd,c).find(r=>!r.p);
+const piK=(kd,c,k)=>{const r=piRow(kd,c);return r?r.id+'|'+k:''},piHas=(kd,c,k)=>{const x=piK(kd,c,k);return !!(x&&S.pitems&&S.pitems[x])};
 const piRows=(kd,c)=>kd==='cx'?S.sheet.filter(r=>r.cx===+c):S.sheet.filter(r=>nocx(r)&&(r.k==='in')===(kd==='in')&&rowCat(r)===c);
 const piOwn=(kd,c,k)=>Math.round(piRows(kd,c).filter(r=>!r.p).reduce((a,r)=>a+(r.v[k]||0),0)*100)/100;
 const piName=(kd,c)=>kd==='cx'?((S.cx.find(x=>x.id===+c)||{}).name||'Caixinha'):c;
@@ -1637,7 +1660,10 @@ function piView(kd,c,k){
   if(!l.length)return own?[{v:own,d:''}]:[];
   const df=Math.round((own-l.reduce((a,x)=>a+x.v,0))*100)/100;if(Math.abs(df)>=0.01)l.push({v:df,d:'Ajuste feito fora da planilha'});return l;
 }
-function piDrop(kd,c){if(!S.pitems)return;const pf=kd+'|'+c+'|';Object.keys(S.pitems).forEach(x=>{if(x.startsWith(pf)&&/^\d{4}-\d{2}$/.test(x.slice(pf.length)))delete S.pitems[x]})}
+// tira itens de linhas que não existem mais (categoria ou caixinha excluída)
+function piPrune(){if(!S.pitems)return;const ids=new Set(S.sheet.map(r=>String(r.id)));Object.keys(S.pitems).forEach(x=>{if(!ids.has(x.split('|')[0]))delete S.pitems[x]})}
+// chaves antigas ('out|Mercado|2026-12', antes da tabela budget_items) viram '<id da linha>|2026-12'
+function piMig(){if(!S.pitems)return 0;let ch=0;Object.keys(S.pitems).forEach(x=>{const m=x.match(/^(in|out|cx)\|(.+)\|(\d{4}-\d{2})$/);if(!m)return;const r=piRow(m[1],m[2]);if(r&&!S.pitems[r.id+'|'+m[3]])S.pitems[r.id+'|'+m[3]]=S.pitems[x];delete S.pitems[x];ch=1});return ch}
 // grava a parte própria do mês k (sem mexer nas parcelas)
 const piSetOwn=(kd,c,k,v)=>setPlanExact(kd,c,k,Math.round((v+piPar(kd,c,k).reduce((a,x)=>a+x.v,0))*100)/100);
 let piCur=null,piW=[];
@@ -1664,12 +1690,13 @@ function piSave(){
     L.push({v:Math.round(v*100)/100,d})}
   const tot=Math.round(L.reduce((a,x)=>a+x.v,0)*100)/100;
   if(tot<0){$('pie').textContent='A soma dos itens não pode ficar negativa.';return}
-  const key=piK(p.kd,p.c,p.k),vazio=piOwn(p.kd,p.c,p.k)===0&&!piHas(p.kd,p.c,p.k),guarda=L.length>1||L.some(x=>x.d);
+  const vazio=piOwn(p.kd,p.c,p.k)===0&&!piHas(p.kd,p.c,p.k),guarda=L.length>1||L.some(x=>x.d);
   S.pitems=S.pitems||{};
-  piSetOwn(p.kd,p.c,p.k,tot);if(guarda)S.pitems[key]=L;else delete S.pitems[key];
+  piSetOwn(p.kd,p.c,p.k,tot);const key=piK(p.kd,p.c,p.k);   // a linha pode ter acabado de nascer
+  if(key){if(guarda)S.pitems[key]=L;else delete S.pitems[key]}
   // mês vazio: copia os itens para os meses vazios seguintes do ano (mesma regra de "preencher vale do mês em diante")
   if(vazio&&tot>0){const [y,mo]=p.k.split('-').map(Number);
-    for(let i=mo+1;i<=12;i++){const kk=y+'-'+String(i).padStart(2,'0');if(piOwn(p.kd,p.c,kk)===0&&!piHas(p.kd,p.c,kk)){piSetOwn(p.kd,p.c,kk,tot);if(guarda)S.pitems[piK(p.kd,p.c,kk)]=L.map(x=>({...x}))}}}
+    for(let i=mo+1;i<=12;i++){const kk=y+'-'+String(i).padStart(2,'0');if(piOwn(p.kd,p.c,kk)===0&&!piHas(p.kd,p.c,kk)){piSetOwn(p.kd,p.c,kk,tot);if(guarda&&key)S.pitems[piK(p.kd,p.c,kk)]=L.map(x=>({...x}))}}}
   piClose();save();render();paintPlan();
 }
 $('pil').addEventListener('input',e=>{const t=e.target;if(t.dataset.pv!==undefined){piW[+t.dataset.pv].v=t.value;piTot()}else if(t.dataset.pd!==undefined)piW[+t.dataset.pd].d=t.value;$('pie').textContent=''});
@@ -1785,7 +1812,6 @@ function renameCat(kind,old,nw){
   const ix=CATS[kind].indexOf(old);if(ix<0)return 'noop';
   CATS[kind][ix]=nw;
   {const pf=kind==='in'?'in|':'';if(S.emo&&S.emo[pf+old]){S.emo[pf+nw]=S.emo[pf+old];delete S.emo[pf+old]}}
-  if(S.pitems){const pf=kind+'|'+old+'|';Object.keys(S.pitems).forEach(x=>{const k=x.slice(pf.length);if(x.startsWith(pf)&&/^\d{4}-\d{2}$/.test(k)){S.pitems[kind+'|'+nw+'|'+k]=S.pitems[x];delete S.pitems[x]}})}
   if(S.ord)['fx','vr'].forEach(g=>{const j=S.ord[g].indexOf(old);if(j>=0)S.ord[g][j]=nw});S.comp.forEach(x=>{if(x.c===old)x.c=nw});S.cfix.forEach(x=>{if(x.c===old)x.c=nw});
   S.tx.forEach(t=>{if(t.type===kind&&t.cat===old)t.cat=nw});
   S.sheet.forEach(r=>{if(nocx(r)&&(r.k==='in')===(kind==='in')){if(r.cat===old)r.cat=nw;if(r.name===old)r.name=nw}});
@@ -1815,7 +1841,7 @@ $('sh').addEventListener('click',e=>{
   const kind=b.dataset.delcat,c=b.dataset.c;
   if(S.tx.some(t=>t.type===kind&&t.cat===c)){shmsg('Há lançamentos em "'+c+'". Renomeie a linha ou mude a categoria deles antes de excluir.',true);return}
   askDel('Excluir a linha "'+c+'"?','Essa ação não pode ser desfeita.',[{t:'Excluir',fn:()=>{  CATS[kind].splice(CATS[kind].indexOf(c),1);
-  S.sheet=S.sheet.filter(r=>!(nocx(r)&&(r.k==='in')===(kind==='in')&&rowCat(r)===c));piDrop(kind,c);
+  S.sheet=S.sheet.filter(r=>!(nocx(r)&&(r.k==='in')===(kind==='in')&&rowCat(r)===c));piPrune();
   save();render();renderSheet();fillCats();renderRec();shmsg('Linha "'+c+'" excluída.');
 }}]);
 });
@@ -1827,6 +1853,7 @@ function migRows(){
     if(!c){r.cat='Outros';ch=1}
     else if(c==='Caixinhas'){const x=S.cx[0];if(x){r.cx=x.id;r.name=x.name}else r.cat='Outros';ch=1}
   });
+  if(piMig())ch=1;
   if(ch)save();
 }
 $('yp').addEventListener('click',()=>{yr--;renderSheet()});
@@ -2365,7 +2392,7 @@ $('cxl').addEventListener('click',e=>{
     const mv=x.mv.find(v=>String(v.id)===btn.dataset.mv);if(!mv)return;
     x.mv=x.mv.filter(v=>v!==mv);if(mv.tx)S.tx=S.tx.filter(t=>t.id!==mv.tx);save();render();renderCx();renderSheet();cxsay('Movimentação desfeita.');
   }else if(a==='del'){
-    askDel('Excluir '+x.name+'?','Os lançamentos no caixa continuam. Essa ação não pode ser desfeita.',[{t:'Excluir',fn:()=>{S.cx=S.cx.filter(y=>y!==x);S.sheet=S.sheet.filter(r=>r.cx!==x.id);piDrop('cx',String(x.id));cxOpen.delete(x.id);cxExp.delete(x.id);delete cxDr[x.id];if(!S.cx.length)cxEd=false;save();renderCx();renderSheet();fillCats();cxsay('Caixinha excluída. Os lançamentos no caixa continuam.');}}]);
+    askDel('Excluir '+x.name+'?','Os lançamentos no caixa continuam. Essa ação não pode ser desfeita.',[{t:'Excluir',fn:()=>{S.cx=S.cx.filter(y=>y!==x);S.sheet=S.sheet.filter(r=>r.cx!==x.id);piPrune();cxOpen.delete(x.id);cxExp.delete(x.id);delete cxDr[x.id];if(!S.cx.length)cxEd=false;save();renderCx();renderSheet();fillCats();cxsay('Caixinha excluída. Os lançamentos no caixa continuam.');}}]);
   }
 });
 $('cxs').addEventListener('click',e=>{
@@ -2657,7 +2684,7 @@ const SBSNAP='caixa-sbsnap';let sbSnap=null;
 const sbSnapLoad=uid=>{try{const o=JSON.parse(localStorage.getItem(SBSNAP)||'null');return o&&o.uid===uid?o.t:null}catch(e){return null}};
 const sbSnapSave=()=>{try{localStorage.setItem(SBSNAP,JSON.stringify({uid:cu.uid,t:sbSnap}))}catch(e){}};
 async function sendSB(){
-  const st=cstate(),r=Mapa.toRows(core()),d=Mapa.diff(sbSnap||{},r.tables);
+  const st=cstate(),r=Mapa.toRows(core(),{itensNoExtra:!SB_ITEMS}),d=Mapa.diff(sbSnap||{},r.tables);
   if(r.skipped&&r.skipped.length)toast(r.skipped.length+' item(ns) inválido(s) não foram enviados para a nuvem.',true);
   if(d.n)await SB.apply({upserts:d.upserts,deletes:d.deletes});
   sbSnap=r.tables;sbSnapSave();S.sbh=st;store();setCloud('sincronizado');
@@ -2669,7 +2696,7 @@ async function pullSB(){
   try{
     if(!sbSnap)sbSnap=sbSnapLoad(cu.uid);
     if(sbSnap&&isSynced()&&isDirty())await sendSB();   // o que ficou pendente (offline) vai primeiro
-    const t=await SB.load();
+    const t=await SB.load();SB_ITEMS='budget_items' in t;
     if(Object.values(t).every(a=>!a.length)){
       if(!emptyS(S)){
         if(confirm('A nuvem (Supabase) está vazia e este aparelho tem dados. Enviar para a nuvem?\n\nOK = enviar. Cancelar = manter só neste aparelho.')){sbSnap={};await sendSB()}

@@ -31,7 +31,7 @@ begin
   foreach t in array array[
     'cards','cashboxes','cashbox_movements','transactions','tx_reimbursements',
     'commitments','recurring_commitments','invoice_payments','budget_rows',
-    'budget_plan','reconciliation','rules','categories','user_settings','push_state'
+    'budget_plan','budget_items','reconciliation','rules','categories','user_settings','push_state'
   ] loop
     execute format('alter table public.%I add column if not exists updated_at timestamptz not null default now()', t);
     execute format('drop trigger if exists touch_updated_at on public.%I', t);
@@ -45,7 +45,7 @@ create or replace function public.load_all() returns jsonb
 language plpgsql stable security invoker set search_path = public as $$
 declare
   ordem text[] := array['cards','cashboxes','cashbox_movements','transactions','tx_reimbursements',
-    'commitments','recurring_commitments','invoice_payments','budget_rows','budget_plan',
+    'commitments','recurring_commitments','invoice_payments','budget_rows','budget_plan','budget_items',
     'reconciliation','rules','categories','user_settings'];
   t text; r jsonb; res jsonb := '{}'::jsonb; ob text;
 begin
@@ -71,7 +71,7 @@ create or replace function public.apply_changes(p jsonb) returns jsonb
 language plpgsql security invoker set search_path = public as $$
 declare
   ordem text[] := array['cards','cashboxes','cashbox_movements','transactions','tx_reimbursements',
-    'commitments','recurring_commitments','invoice_payments','budget_rows','budget_plan',
+    'commitments','recurring_commitments','invoice_payments','budget_rows','budget_plan','budget_items',
     'reconciliation','rules','categories','user_settings'];
   t text; i int; n int;
   pk text[]; pk_sem_user text[];
@@ -135,7 +135,7 @@ create or replace function public.wipe_my_data() returns void
 language plpgsql security invoker set search_path = public as $$
 declare
   ordem text[] := array['cards','cashboxes','cashbox_movements','transactions','tx_reimbursements',
-    'commitments','recurring_commitments','invoice_payments','budget_rows','budget_plan',
+    'commitments','recurring_commitments','invoice_payments','budget_rows','budget_plan','budget_items',
     'reconciliation','rules','categories','user_settings'];
   i int;
 begin
@@ -154,13 +154,13 @@ grant execute on function public.load_all(), public.apply_changes(jsonb), public
 grant usage on schema public to authenticated;
 do $$ declare t text; begin
   foreach t in array array['cards','cashboxes','cashbox_movements','transactions','tx_reimbursements','commitments',
-    'recurring_commitments','invoice_payments','budget_rows','budget_plan','reconciliation','rules','categories','user_settings'] loop
+    'recurring_commitments','invoice_payments','budget_rows','budget_plan','budget_items','reconciliation','rules','categories','user_settings'] loop
     execute format('grant select, insert, update, delete on public.%I to authenticated', t);
   end loop;
 end $$;
 
 -- ---------------------------------------------------------------------
--- CONFERÊNCIA: deve listar as 3 funções e 15 tabelas com updated_at.
+-- CONFERÊNCIA: deve listar as 3 funções e 16 tabelas com updated_at.
 -- ---------------------------------------------------------------------
 select
   (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace

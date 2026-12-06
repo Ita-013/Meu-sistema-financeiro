@@ -171,6 +171,19 @@ create table if not exists public.budget_plan (
   foreign key (user_id, row_id) references public.budget_rows (user_id, id) on delete cascade
 );
 
+-- itens do Plan (S.pitems): o detalhe de uma célula (linha da planilha + mês), um registro por item, na ordem do pop-up (pos).
+-- A soma dos itens é a parte própria do planned da célula; parcelas ficam em linhas próprias da planilha (is_parcel).
+create table if not exists public.budget_items (
+  user_id     uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  row_id      bigint not null,
+  month       date not null check (extract(day from month) = 1),
+  pos         smallint not null check (pos >= 0),
+  amount      numeric(12,2) not null,
+  description text not null default '',
+  primary key (user_id, row_id, month, pos),
+  foreign key (user_id, row_id, month) references public.budget_plan (user_id, row_id, month) on delete cascade
+);
+
 -- ---------- conciliação (S.rec) ----------
 create table if not exists public.reconciliation (
   user_id           uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -252,7 +265,7 @@ begin
   foreach t in array array[
     'cards','cashboxes','cashbox_movements','transactions','tx_reimbursements',
     'commitments','recurring_commitments','invoice_payments','budget_rows',
-    'budget_plan','reconciliation','rules','categories','user_settings'
+    'budget_plan','budget_items','reconciliation','rules','categories','user_settings'
   ] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists dono_acessa_o_proprio on public.%I', t);

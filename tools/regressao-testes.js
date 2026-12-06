@@ -216,7 +216,7 @@
       const fechou=!document.documentElement.classList.contains('setpw')&&gravou==='senhaboa123'&&window.SBLINK===null&&$('anp').value==='';
       return{ok:links&&v&&vis&&m1==='Use pelo menos 8 caracteres.'&&semGravar&&fechou,d:'links:'+links+' validação:'+v+' tela visível:'+vis+' erro curto:"'+m1+'" não gravou:'+semGravar+' fechou e gravou:'+fechou}
     }finally{USE_SB=bakUSE;cu=bakCu;window.SBLINK=bakLink;window.SB=bakSB;document.documentElement.classList.remove('setpw');$('anp').value='';$('anp2').value='';$('anm').textContent=''}});
-  await t('R107','Planilha: tocar no Plan abre o pop-up de itens (sem foco); a soma vira o Plan, parcelas ficam fixas, mês vazio copia os itens, ajuste de fora aparece; Resumo, renomear, backup e Supabase; texto escapado',async()=>{
+  await t('R107','Planilha: tocar no Plan abre o pop-up de itens (sem foco); a soma vira o Plan, parcelas ficam fixas, mês vazio copia os itens, ajuste de fora aparece; Resumo, renomear, backup e Supabase (tabela budget_items); texto escapado',async()=>{
     tab('plan');const y=+cur.slice(0,4);yr=y;renderSheet();
     const q=(cc,k)=>document.querySelector('#sh input[data-kd="out"][data-pc="'+CSS.escape(cc)+'"][data-k="'+k+'"]'),mo=+cur.slice(5,7),k1=mo<12?y+'-'+String(mo+1).padStart(2,'0'):null;
     const c=CATS.out.find(x=>!S.tx.some(t=>t.cat===x&&t.date.slice(0,4)==String(y))&&[...Array(13-mo)].every((_,i)=>piOwn('out',x,y+'-'+String(mo+i).padStart(2,'0'))===0&&!piPar('out',x,y+'-'+String(mo+i).padStart(2,'0')).length))||'Teste R107';
@@ -227,9 +227,9 @@
     const iv=()=>$('pil').querySelectorAll('input[data-pv]'),idd=()=>$('pil').querySelectorAll('input[data-pd]');
     type(iv()[0],'700');type(idd()[0],'Compra do mês');$('pia').click();type(iv()[1],'1.150,50');type(idd()[1],nome);
     const total=$('pitt').textContent.includes('1.850,50');$('piok').click();
-    const key='out|'+c+'|'+cur,L=S.pitems[key];
+    const key=piK('out',c,cur),L=S.pitems[key];
     const salvou=$('pim').hidden&&L&&L.length===2&&near(plan('out',c,cur),1850.5);
-    const copiou=!k1||(near(plan('out',c,k1),1850.5)&&S.pitems['out|'+c+'|'+k1]&&S.pitems['out|'+c+'|'+k1].length===2);
+    const copiou=!k1||(near(plan('out',c,k1),1850.5)&&S.pitems[piK('out',c,k1)]&&S.pitems[piK('out',c,k1)].length===2);
     // editar mês já preenchido: muda só ele
     q(c,cur).focus();await wait(30);type(iv()[0],'800');$('piok').click();const so=near(plan('out',c,cur),1950.5)&&(!k1||near(plan('out',c,k1),1850.5));
     // Plan alterado fora (Resumo): diferença vira ajuste
@@ -238,15 +238,19 @@
     q(c,cur).focus();await wait(30);$('pil').querySelector('[data-px="2"]').click();const pede=!$('cfm').hidden;document.querySelector('#cfm [data-cfm="0"]').click();$('piok').click();
     const removeu=pede&&near(plan('out',c,cur),1950.5)&&S.pitems[key].length===2;
     tab('res');setM(cur);openCat=c;render();const ob=document.querySelector('.obs'),resumo=!!ob&&ob.textContent.includes('ceia')&&ob.textContent.includes('Compra do mês')&&!ob.querySelector('img');openCat=null;
-    renameCat('out',c,c+' Z');const ren=!S.pitems[key]&&!!S.pitems['out|'+c+' Z|'+cur];renameCat('out',c+' Z',c);
-    const bk=bkData().pitems[key].length===2,sb=Mapa.fromRows(Mapa.toRows(core()).tables).pitems[key].length===2;
+    renameCat('out',c,c+' Z');const ren=piK('out',c+' Z',cur)===key&&piHas('out',c+' Z',cur)&&piView('out',c+' Z',cur).length===2;renameCat('out',c+' Z',c);
+    const bk=bkData().pitems[key].length===2,TR=Mapa.toRows(core()).tables,rid=+key.split('|')[0],BI=TR.budget_items.filter(r=>r.row_id===rid&&r.month===cur+'-01');
+    const fk=TR.budget_items.every(r=>TR.budget_plan.some(p=>p.row_id===r.row_id&&p.month===r.month));   // todo item tem célula (chave estrangeira)
+    const ex=Mapa.toRows(core(),{itensNoExtra:true}).tables,velho=!ex.budget_items.length&&ex.user_settings[0].extra.pitems[key].length===2&&Mapa.fromRows(ex).pitems[key].length===2;
+    const sb=BI.length===2&&BI[1].pos===1&&BI[1].description.includes('ceia')&&!('pitems' in TR.user_settings[0].extra)&&Mapa.fromRows(TR).pitems[key].length===2&&fk&&velho;
+    const mig=(()=>{const bak=S.pitems[key];delete S.pitems[key];S.pitems['out|'+c+'|'+cur]=bak;const r=piMig()&&S.pitems[key]===bak&&!S.pitems['out|'+c+'|'+cur];return r})();
     // um item só, sem descrição: não guarda itens (célula sem canto)
     tab('plan');renderSheet();q(c,cur).focus();await wait(30);$('pil').querySelector('[data-px="1"]').click();document.querySelector('#cfm [data-cfm="0"]').click();type(idd()[0],'');$('piok').click();
     const simples=!S.pitems[key]&&near(plan('out',c,cur),800);
     // valor vazio com descrição: avisa e não grava
     q(c,cur).focus();await wait(30);type(iv()[0],'');type(idd()[0],'algo');$('piok').click();const valida=!$('pim').hidden&&$('pie').textContent.length>0&&near(plan('out',c,cur),800);$('pic').click();
-    const ok=abre&&total&&salvou&&copiou&&so&&ajuste&&removeu&&resumo&&ren&&bk&&sb&&simples&&valida;
-    return{ok,d:'abre:'+abre+' total:'+total+' salvou:'+salvou+' copiou:'+copiou+' só o mês:'+so+' ajuste:'+ajuste+' remover:'+removeu+' resumo:'+resumo+' renomear:'+ren+' backup:'+bk+' supabase:'+sb+' simples:'+simples+' valida:'+valida}});
+    const ok=abre&&total&&salvou&&copiou&&so&&ajuste&&removeu&&resumo&&ren&&bk&&sb&&mig&&simples&&valida;
+    return{ok,d:'abre:'+abre+' total:'+total+' salvou:'+salvou+' copiou:'+copiou+' só o mês:'+so+' ajuste:'+ajuste+' remover:'+removeu+' resumo:'+resumo+' renomear:'+ren+' backup:'+bk+' supabase (budget_items, FK, extra antigo):'+sb+' chave antiga:'+mig+' simples:'+simples+' valida:'+valida}});
   await t('R108','Planilha: tocar no Real de uma categoria abre os lançamentos do mês; a soma bate com a célula e com o Resumo; cartão mostra o vencimento da fatura; tocar num lançamento abre a edição; "Ver itens do Plan" leva ao pop-up do Plan',async()=>{
     tab('plan');yr=+cur.slice(0,4);renderSheet();
     const ks=S.tx.filter(t=>!t.cx&&t.cat!=='Caixinhas'&&t.type==='out'&&t.date.slice(0,7)===cur),c=(ks.find(t=>t.pay==='Cartão'&&t.pd&&t.pd!==t.date)||ks[0]).cat;
