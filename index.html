@@ -440,6 +440,18 @@ html.noauth .au{display:flex}
 .sh tbody td.ro,.sh tbody td.t{color:var(--ink)}
 .sh td.pl input,.sh tbody td.t[data-tp]{color:var(--mu)!important}
 .sh td.ro.s-ok::after,.sh td.ro.s-warn::after,.sh td.ro.s-over::after{content:'';position:absolute;inset:6px 3px;border-radius:8px;z-index:0;pointer-events:none}
+.sh td.pl{position:relative}.sh td.pl input{cursor:pointer}
+.sh td.pl.nt::after{content:'';position:absolute;top:0;right:0;border-top:9px solid var(--am);border-left:9px solid transparent;pointer-events:none}
+.pig{display:grid;grid-template-columns:104px minmax(0,1fr) 34px;gap:6px;align-items:center;margin-bottom:6px}
+.pih{margin:10px 0 2px}.pih small{font-weight:600}
+.pig input{min-width:0}.pig .v{text-align:right}
+.pif{font-size:.9rem}.pif .v{padding-right:10px}.pif small{display:block;color:var(--mu)}
+.pit{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--ln);margin-top:10px;padding-top:10px}.pit span{color:var(--mu)}
+.sh td.ro[data-rr]{cursor:pointer}
+#rrl{max-height:50vh;overflow:auto}#rrl .dr{cursor:pointer}#rrl .dr small{grid-column:1/-1;color:var(--mu)}#rrl .empty{margin:6px 0}
+.rrf{border-top:1px solid var(--ln);margin-top:4px;padding-top:8px}.rrf div{display:flex;justify-content:space-between;padding:3px 0;font-size:.92rem}.rrf span{color:var(--mu)}
+.obs{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:var(--sf2);font-size:.88rem}.obs small{display:block;color:var(--mu);margin-bottom:4px}
+.obs .obr{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.obs .obr span{word-break:break-word}
 .sh td.ro.s-ok::after{background:var(--pk-ok)}.sh td.ro.s-warn::after{background:var(--pk-wa)}.sh td.ro.s-over::after{background:var(--pk-ov)}
 .sh td.ro.cxc{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
 #cxrl .dr{display:flex;align-items:center;gap:10px}#cxrl .dr span{flex:1}
@@ -619,7 +631,7 @@ body.dragging{-webkit-user-select:none;user-select:none}
 
 <section id="plan" role="tabpanel" hidden>
   <div class="card">
-    <div class="rw"><h2 style="margin:0">Orçamentos<button class="inf" type="button" aria-label="Ajuda" data-tip="Real é o que aconteceu, vindo dos seus lançamentos. Plan é o planejado: toque na célula para editar.&#10;O Plan é o mesmo &quot;Orçado&quot; do Resumo, e vale a última alteração feita em qualquer um dos dois. Ao preencher um mês vazio, o valor vale dali até dezembro; ao editar um mês já preenchido, muda só aquele mês.&#10;Linhas: são as mesmas categorias dos lançamentos. Toque no nome para renomear; o + cria uma nova; a lixeira exclui (só se não houver lançamentos). Segure o nome de um gasto e arraste, ou use ⇅, para mudar entre fixos e variáveis ou reordenar. Cada caixinha aparece em &quot;Investimentos&quot;.&#10;Cor do Real nos gastos com Plan: verde até 70% do Plan, laranja de 70% a 100%, vermelho acima. A planilha não usa + nem −: nos totais, verde é positivo e vermelho é negativo.&#10;Toque no Real de uma caixinha para ver e ajustar o guardado do mês.&#10;Os valores são arredondados na tela. &quot;Transformar real em planejado&quot; copia o Real para o Plan dos meses que já terminaram.">i</button></h2>
+    <div class="rw"><h2 style="margin:0">Orçamentos<button class="inf" type="button" aria-label="Ajuda" data-tip="Real é o que aconteceu, vindo dos seus lançamentos. Plan é o planejado: toque na célula para abrir os itens do mês (valor e descrição, com o + para somar mais um). O Plan é a soma deles, mais as parcelas de compras parceladas. O canto amarelo marca as células com mais de um item ou com descrição.&#10;O Plan é o mesmo &quot;Orçado&quot; do Resumo, e vale a última alteração feita em qualquer um dos dois. Ao preencher um mês vazio, os itens são copiados para os meses vazios até dezembro; ao editar um mês já preenchido, muda só aquele mês.&#10;Linhas: são as mesmas categorias dos lançamentos. Toque no nome para renomear; o + cria uma nova; a lixeira exclui (só se não houver lançamentos). Segure o nome de um gasto e arraste, ou use ⇅, para mudar entre fixos e variáveis ou reordenar. Cada caixinha aparece em &quot;Investimentos&quot;.&#10;Cor do Real nos gastos com Plan: verde até 70% do Plan, laranja de 70% a 100%, vermelho acima. A planilha não usa + nem −: nos totais, verde é positivo e vermelho é negativo.&#10;Toque no Real de uma categoria para ver os lançamentos do mês que formam o valor (tocar num deles abre a edição). Toque no Real de uma caixinha para ver e ajustar o guardado do mês.&#10;Os valores são arredondados na tela. &quot;Transformar real em planejado&quot; copia o Real para o Plan dos meses que já terminaram.">i</button></h2>
       <div class="yr"><button id="yp" type="button" aria-label="Ano anterior">‹</button><b id="yl"></b><button id="yn" type="button" aria-label="Próximo ano">›</button></div></div>
     <div class="sh" id="shw"><table id="sh"></table></div>
     <button class="sm" id="cvb" type="button" style="width:100%">Transformar real em planejado</button>
@@ -801,6 +813,27 @@ body.dragging{-webkit-user-select:none;user-select:none}
     <p id="cxrh" class="mi"></p>
     <p id="cxre" role="alert" style="color:var(--out);font-size:.88rem;min-height:1.2em;margin:6px 0"></p>
     <div class="bk"><button class="pri" id="cxrok" type="button">Salvar</button><button id="cxrc" type="button">Cancelar</button></div>
+  </div>
+</div>
+<div id="pim" class="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="pimt">
+  <div class="mbox">
+    <h3 id="pimt"></h3>
+    <div class="pig pih"><small>Valor (R$)</small><small>Descrição (opcional)</small><span></span></div>
+    <div id="pil"></div>
+    <div id="pif"></div>
+    <button class="sm" id="pia" type="button" style="width:100%">+ Adicionar item</button>
+    <div class="pit"><span>Plan do mês</span><b id="pitt"></b></div>
+    <p id="pie" role="alert" style="color:var(--out);font-size:.88rem;min-height:1.2em;margin:6px 0"></p>
+    <div class="bk"><button class="pri" id="piok" type="button">Salvar</button><button id="pic" type="button">Cancelar</button></div>
+  </div>
+</div>
+<div id="rrm" class="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="rrt">
+  <div class="mbox">
+    <h3 id="rrt"></h3>
+    <p class="mi" style="margin:0 0 6px">Real: lançamentos do mês nesta categoria</p>
+    <div id="rrl"></div>
+    <div class="rrf" id="rrf"></div>
+    <div class="bk"><button id="rrp" type="button">Ver itens do Plan</button><button id="rrc" type="button">Fechar</button></div>
   </div>
 </div>
 <div id="mvm" class="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="mvt">
@@ -1159,7 +1192,7 @@ body.dragging{-webkit-user-select:none;user-select:none}
 <script>
 const CATS={out:[],in:[]};
 const DEF={out:['Moradia','Alimentação','Transporte','Saúde','Lazer','Educação','Outros'],in:['Salário','Extra','Outros']};
-let S={tx:[],bud:{},goal:{name:'',target:0,saved:0},sheet:[],rec:[],rules:{},myname:'',budm:{},cx:[],mig:0,cats:null,lastConv:null,cards:[],lastCard:null,cmig:0,comp:[],cfix:[],ord:{fx:[],vr:[]},emo:{}};
+let S={tx:[],bud:{},goal:{name:'',target:0,saved:0},sheet:[],rec:[],rules:{},myname:'',budm:{},cx:[],mig:0,cats:null,lastConv:null,cards:[],lastCard:null,cmig:0,comp:[],cfix:[],ord:{fx:[],vr:[]},emo:{},pitems:{}};
 try{const r=localStorage.getItem('caixa-v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const EMO_DEF='🏷️',EMO_CX='💰';
 // Conciliação: filtro das pendentes por origem (all | conta = extrato | fatura = cartões) e etiqueta de origem em cada linha.
@@ -1409,7 +1442,7 @@ function showBk(){const d=S.lastBackup,old=!d||(Date.now()-new Date(d+'T00:00:00
 const msg=(t,bad)=>{$('bkm').textContent=t;$('bkm').style.color=bad?'var(--out)':'var(--in)'};
 
 // o que vai no backup (arquivo e texto usam o MESMO conteúdo). fp = faturas marcadas como pagas.
-const bkData=()=>({app:'meu-caixa',version:1,exportedAt:new Date().toISOString(),comp:S.comp,cfix:S.cfix,ord:S.ord,fp:S.fp||{},rules:S.rules||{},tx:S.tx,bud:S.bud,goal:S.goal,sheet:S.sheet,budm:S.budm,cx:S.cx,cats:S.cats,cards:S.cards,emo:S.emo});
+const bkData=()=>({app:'meu-caixa',version:1,exportedAt:new Date().toISOString(),comp:S.comp,cfix:S.cfix,ord:S.ord,fp:S.fp||{},rules:S.rules||{},tx:S.tx,bud:S.bud,goal:S.goal,sheet:S.sheet,budm:S.budm,cx:S.cx,cats:S.cats,cards:S.cards,emo:S.emo,pitems:S.pitems||{}});
 $('bk-dl').addEventListener('click',()=>{
   const json=JSON.stringify(bkData(),null,2),fname='meu-caixa-backup-'+today()+'.json';
   if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){
@@ -1446,12 +1479,13 @@ function importText(txt){
   const cts=o.cats&&typeof o.cats==='object'?{out:okc(o.cats.out),in:okc(o.cats.in)}:{out:[],in:[]};
   const cds=(Array.isArray(o.cards)?o.cards:[]).filter(c=>c&&typeof c.name==='string'&&c.name.trim()).map((c,i)=>({id:Number.isFinite(c.id)?c.id:Date.now()+i+7000,name:c.name.trim().slice(0,30),...(typeof c.pg==='string'&&c.pg?{pg:c.pg.slice(0,80)}:{}),...(typeof c.col==='string'&&/^#[0-9A-Fa-f]{6}$/.test(c.col)?{col:c.col.toUpperCase()}:{}),...(c.cl>=1&&c.cl<=31&&c.dd>=1&&c.dd<=31?{cl:c.cl|0,dd:c.dd|0}:{})}));
   const emoIn={};if(o.emo&&typeof o.emo==='object')Object.entries(o.emo).forEach(([k,v])=>{const e=emoClean(v);if(e&&k.length<=40)emoIn[k]=e});
+  const piIn={};if(o.pitems&&typeof o.pitems==='object')Object.entries(o.pitems).forEach(([k,l])=>{if(k.length<=80&&/^(in|out|cx)\|.+\|\d{4}-\d{2}$/.test(k)&&Array.isArray(l)){const a=l.filter(x=>x&&isFinite(Number(x.v))).slice(0,40).map(x=>({v:Math.round(Number(x.v)*100)/100,d:String(x.d||'').slice(0,60)}));if(a.length)piIn[k]=a}});
   const replace=document.querySelector('input[name=bm]:checked').value==='replace';
   const fpIn={};if(o.fp&&typeof o.fp==='object')Object.entries(o.fp).forEach(([k,v])=>{if(/^\d+\|\d{4}-\d{2}$/.test(k)&&v&&typeof v==='object')fpIn[k]={d:/^\d{4}-\d{2}-\d{2}$/.test(v.d)?v.d:today(),v:Number(v.v)||0}});
   const rlIn={};if(o.rules&&typeof o.rules==='object')Object.entries(o.rules).forEach(([k,r])=>{if(k.length<=80&&r&&typeof r.cat==='string')rlIn[k]={cat:r.cat.slice(0,30),pay:PAYS.includes(r.pay)?r.pay:'',...(Number.isFinite(r.card)?{card:r.card}:{})}});
   let added,skipped=0;
   if(replace){
-    S.fp=fpIn;S.rules=rlIn;
+    S.fp=fpIn;S.rules=rlIn;S.pitems=piIn;
     S.emo=emoIn;S.tx=ok;S.bud=bud;S.goal=goal;S.sheet=sh;S.budm=bm;S.cx=cxs;S.cards=cds;S.comp=Array.isArray(o.comp)?o.comp:[];S.cfix=Array.isArray(o.cfix)?o.cfix:[];S.ord=o.ord&&Array.isArray(o.ord.fx)&&Array.isArray(o.ord.vr)?o.ord:{fx:[],vr:[]};if(cts.out.length&&cts.in.length)S.cats={out:[...new Set(cts.out)],in:[...new Set(cts.in)]};added=ok.length;
   }else{
     const ids=new Set(S.tx.map(t=>t.id));
@@ -1467,7 +1501,7 @@ function importText(txt){
     // compromissos e faturas pagas também entram no "Juntar" (o que já existe aqui tem prioridade)
     const kc=new Set(S.comp.map(x=>String(x.id)));(Array.isArray(o.comp)?o.comp:[]).forEach(x=>{if(x&&!kc.has(String(x.id)))S.comp.push(x)});
     const kf=new Set(S.cfix.map(x=>String(x.id)));(Array.isArray(o.cfix)?o.cfix:[]).forEach(x=>{if(x&&!kf.has(String(x.id)))S.cfix.push(x)});
-    S.fp=Object.assign({},fpIn,S.fp||{});S.rules=Object.assign({},rlIn,S.rules||{});
+    S.fp=Object.assign({},fpIn,S.fp||{});S.rules=Object.assign({},rlIn,S.rules||{});S.pitems=Object.assign({},piIn,S.pitems||{});
   }
   syncCats();migBud();migGoal();migRows();S.cmig=0;migCards();save();fillCards();
   fillCats();
@@ -1588,15 +1622,95 @@ function totals(){
 function paintPlan(){
   document.querySelectorAll('#sh input[data-pc]').forEach(inp=>{if(inp===document.activeElement)return;const v=plan(inp.dataset.kd,inp.dataset.pc,inp.dataset.k);inp.value=v?sgn(inp.dataset.kd)+fz(v):''});
   document.querySelectorAll('#sh td[data-tp]').forEach(td=>{const [kd,c]=td.dataset.tp.split('|'),v=MES.reduce((a,_,i)=>a+plan(kd,c,mk(i)),0);td.textContent=v?sgn(kd)+fz(v):''});
-  totals();
+  totals();piMark();
 }
+// itens do Plan por célula: S.pitems['out|Mercado|2026-12']=[{v:700,d:'Compra do mês'},{v:150,d:'Ceia'}] (in/out/cx + categoria ou id da caixinha + mês).
+// O valor continua em S.sheet (soma dos itens = parte própria do Plan; parcelas ficam nas linhas p). Só guarda itens quando há mais de um ou alguma descrição.
+const piK=(kd,c,k)=>kd+'|'+c+'|'+k,piHas=(kd,c,k)=>!!(S.pitems&&S.pitems[piK(kd,c,k)]);
+const piRows=(kd,c)=>kd==='cx'?S.sheet.filter(r=>r.cx===+c):S.sheet.filter(r=>nocx(r)&&(r.k==='in')===(kd==='in')&&rowCat(r)===c);
+const piOwn=(kd,c,k)=>Math.round(piRows(kd,c).filter(r=>!r.p).reduce((a,r)=>a+(r.v[k]||0),0)*100)/100;
+const piName=(kd,c)=>kd==='cx'?((S.cx.find(x=>x.id===+c)||{}).name||'Caixinha'):c;
+const piMes=k=>MES[+k.slice(5,7)-1].toLowerCase()+'/'+k.slice(0,4);
+const piPar=(kd,c,k)=>piRows(kd,c).filter(r=>r.p&&r.v[k]).map(r=>({v:r.v[k],d:r.name}));
+// itens como devem aparecer: os guardados; se o Plan mudou fora do pop-up (Resumo, "Transformar real em planejado"), a diferença vira um item de ajuste
+function piView(kd,c,k){
+  const own=piOwn(kd,c,k),l=((S.pitems||{})[piK(kd,c,k)]||[]).map(x=>({v:x.v,d:x.d||''}));
+  if(!l.length)return own?[{v:own,d:''}]:[];
+  const df=Math.round((own-l.reduce((a,x)=>a+x.v,0))*100)/100;if(Math.abs(df)>=0.01)l.push({v:df,d:'Ajuste feito fora da planilha'});return l;
+}
+function piMark(){document.querySelectorAll('#sh input[data-pc]').forEach(i=>i.parentElement.classList.toggle('nt',piHas(i.dataset.kd,i.dataset.pc,i.dataset.k)))}
+function piDrop(kd,c){if(!S.pitems)return;const pf=kd+'|'+c+'|';Object.keys(S.pitems).forEach(x=>{if(x.startsWith(pf)&&/^\d{4}-\d{2}$/.test(x.slice(pf.length)))delete S.pitems[x]})}
+// grava a parte própria do mês k (sem mexer nas parcelas)
+const piSetOwn=(kd,c,k,v)=>setPlanExact(kd,c,k,Math.round((v+piPar(kd,c,k).reduce((a,x)=>a+x.v,0))*100)/100);
+let piCur=null,piW=[];
+const piNum=v=>{let r=String(v).replace(/[+\s]/g,'').replace('−','-');if(/^-?\d{1,3}(\.\d{3})+$/.test(r))r=r.replace(/\./g,'');return r===''?0:parse(r)};
+const piFz=v=>v?(Math.round(v*100)/100).toFixed(2).replace('.',','):'';
+function piTot(){const s=piW.reduce((a,x)=>a+(piNum(x.v)||0),0)+piPar(piCur.kd,piCur.c,piCur.k).reduce((a,x)=>a+x.v,0);$('pitt').textContent=fmt(Math.round(s*100)/100)}
+function piDraw(){
+  $('pil').innerHTML=piW.map((x,i)=>`<div class="pig"><input class="v" data-pv="${i}" inputmode="decimal" enterkeyhint="done" value="${esc(x.v)}" placeholder="0,00" aria-label="Valor do item ${i+1} (R$)"><input data-pd="${i}" maxlength="60" enterkeyhint="done" value="${esc(x.d)}" placeholder="Ex.: ceia de Natal" aria-label="Descrição do item ${i+1} (opcional)">${trashBtn('data-px="'+i+'"','Remover item')}</div>`).join('');
+  const P=piPar(piCur.kd,piCur.c,piCur.k);
+  $('pif').innerHTML=P.map(x=>`<div class="pig pif"><span class="v">${esc(piFz(x.v))}</span><span>${esc(x.d)}<small>vem do lançamento parcelado</small></span><span></span></div>`).join('');
+  piTot();
+}
+function piOpen(kd,c,k){
+  piCur={kd,c,k};piW=piView(kd,c,k).map(x=>({v:piFz(x.v),d:x.d}));if(!piW.length)piW=[{v:'',d:''}];
+  $('pimt').textContent=piName(kd,c)+' · '+piMes(k);$('pie').textContent='';piDraw();$('pim').hidden=false;
+}
+const piClose=()=>{$('pim').hidden=true;piCur=null};
+function piSave(){
+  const p=piCur;if(!p)return;const L=[];
+  for(const x of piW){const d=String(x.d||'').trim().slice(0,60),raw=String(x.v||'').trim();
+    if(!raw&&!d)continue;
+    const v=piNum(raw);if(!raw||!isFinite(v)){$('pie').textContent='Preencha o valor de cada item ou remova a linha.';return}
+    if(Math.round(v*100)===0){if(d){$('pie').textContent='Preencha o valor de cada item ou remova a linha.';return}continue}
+    L.push({v:Math.round(v*100)/100,d})}
+  const tot=Math.round(L.reduce((a,x)=>a+x.v,0)*100)/100;
+  if(tot<0){$('pie').textContent='A soma dos itens não pode ficar negativa.';return}
+  const key=piK(p.kd,p.c,p.k),vazio=piOwn(p.kd,p.c,p.k)===0&&!piHas(p.kd,p.c,p.k),guarda=L.length>1||L.some(x=>x.d);
+  S.pitems=S.pitems||{};
+  piSetOwn(p.kd,p.c,p.k,tot);if(guarda)S.pitems[key]=L;else delete S.pitems[key];
+  // mês vazio: copia os itens para os meses vazios seguintes do ano (mesma regra de "preencher vale do mês em diante")
+  if(vazio&&tot>0){const [y,mo]=p.k.split('-').map(Number);
+    for(let i=mo+1;i<=12;i++){const kk=y+'-'+String(i).padStart(2,'0');if(piOwn(p.kd,p.c,kk)===0&&!piHas(p.kd,p.c,kk)){piSetOwn(p.kd,p.c,kk,tot);if(guarda)S.pitems[piK(p.kd,p.c,kk)]=L.map(x=>({...x}))}}}
+  piClose();save();render();paintPlan();
+}
+$('pil').addEventListener('input',e=>{const t=e.target;if(t.dataset.pv!==undefined){piW[+t.dataset.pv].v=t.value;piTot()}else if(t.dataset.pd!==undefined)piW[+t.dataset.pd].d=t.value;$('pie').textContent=''});
+$('pil').addEventListener('click',e=>{const b=e.target.closest('[data-px]');if(!b)return;const i=+b.dataset.px,x=piW[i];
+  const tira=()=>{piW.splice(i,1);if(!piW.length)piW=[{v:'',d:''}];piDraw()};
+  if(!String(x.v).trim()&&!String(x.d).trim()){tira();return}
+  askDel('Remover este item?',(x.d?'"'+x.d+'", ':'')+'R$ '+(x.v||'0,00')+'. O item só sai de vez ao salvar.',[{t:'Remover',fn:tira}])});
+$('pia').addEventListener('click',()=>{piW.push({v:'',d:''});piDraw();const l=$('pil').querySelectorAll('input[data-pv]');l[l.length-1].focus()});
+$('piok').addEventListener('click',piSave);
+$('pic').addEventListener('click',piClose);
+$('pim').addEventListener('click',e=>{if(e.target===$('pim'))piClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pim').hidden&&(!$('cfm')||$('cfm').hidden))piClose()});
+// pop-up do Real: lançamentos do mês que formam a célula (mesmo filtro do RC em renderSheet: tipo, categoria, mês de t.date, fora das caixinhas)
+let rrCur=null;
+const rrTx=(kd,c,k)=>S.tx.filter(t=>!t.cx&&t.cat!=='Caixinhas'&&t.type===kd&&t.cat===c&&t.date.slice(0,7)===k).sort((a,b)=>(b.pd||b.date).localeCompare(a.pd||a.date)||b.id-a.id);
+const dm=d=>d.slice(8,10)+'/'+d.slice(5,7);
+function rrOpen(kd,c,k){
+  rrCur={kd,c,k};const L=rrTx(kd,c,k),real=Math.round(L.reduce((a,t)=>a+t.amount,0)*100)/100,pl=plan(kd,c,k);
+  $('rrt').textContent=c+' · '+piMes(k);
+  $('rrl').innerHTML=L.length?L.map(t=>`<div class="dr" data-ed="${t.id}"><span>${esc(t.desc)}</span><b class="${kd}">${fmt(t.amount)}</b><small>${dm(t.pd||t.date)}${payLabel(t)?', '+payLabel(t):''}${t.pay==='Cartão'&&t.pd&&t.pd!==t.date?', fatura vence '+dm(t.date):''}${t.res?', pago '+fmt(t.gross):''}</small></div>`).join(''):'<p class="empty">Nenhum lançamento nesta categoria no mês.</p>';
+  let f=`<div><span>Real</span><b>${fmt(real)}</b></div><div><span>Plan</span><b>${fmt(pl)}</b></div>`;
+  if(pl>0){const d=Math.round((pl-real)*100)/100;
+    if(kd==='out')f+=`<div><span>${d<0?'Estourou':'Sobra'}</span><b class="${d<0?'out':'in'}">${d<0?'−':'+'}${fmt(Math.abs(d))}</b></div>`;
+    else f+=d>0?`<div><span>Falta receber</span><b>${fmt(d)}</b></div>`:`<div><span>Acima do Plan</span><b class="in">+${fmt(-d)}</b></div>`}
+  $('rrf').innerHTML=f;$('rrm').hidden=false;
+}
+const rrClose=()=>{$('rrm').hidden=true};
+$('rrl').addEventListener('click',e=>{if(e.target.closest('.dr[data-ed]'))rrClose()});   // a edição abre pelo clique global em .dr[data-ed]
+$('rrp').addEventListener('click',()=>{const p=rrCur;rrClose();if(p)piOpen(p.kd,p.c,p.k)});
+$('rrc').addEventListener('click',rrClose);
+$('rrm').addEventListener('click',e=>{if(e.target===$('rrm'))rrClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rrm').hidden)rrClose()});
 const mp=i=>' m'+(i%2);
 function dataRow(kind,key,label,nameCell,actCell){
   const cx=kind==='cx',rv=MES.map((_,i)=>RC.get((cx?'cx|':kind+'|')+key+'|'+mk(i))||0),pv=MES.map((_,i)=>plan(kind,key,mk(i))),mx=Math.max(1,...rv.map(Math.abs));
   const sg=sgn(kind),cl=kind==='in'?'pos':'neg',col=kind==='in'?'--heat-in':'--heat-out',tcl=kind==='in'?'in':'out';
   let h=`<tr${(RZ++%2)?' class="zb"':''}>${nameCell}`;
   MES.forEach((_,i)=>{const k=mk(i),cur=k===m?' cur':'',v=rv[i],c2=cx&&v<0?'pos':cl,sg2='';
-    h+=`<td class="g ro ${c2}${mp(i)}${cur}${kind==='out'&&pv[i]>0&&v>0?(v>pv[i]+.5?' s-over':v>=pv[i]*.7?' s-warn':' s-ok'):''}${cx?' cxc':''}"${cx?` data-cxr="${esc(key)}" data-k="${k}" role="button" tabindex="0" aria-label="Editar o guardado de ${esc(label)} em ${MES[i]}"`:''}>${v?sg2+fz(Math.abs(v)):''}</td><td class="pl ${tcl}${mp(i)}${cur}"><input data-kd="${kind}" data-pc="${esc(key)}" data-k="${k}" inputmode="decimal" value="${pv[i]?sg+fz(pv[i]):''}" placeholder="0" aria-label="Planejado de ${esc(label)} em ${MES[i]}"></td>`});
+    h+=`<td class="g ro ${c2}${mp(i)}${cur}${kind==='out'&&pv[i]>0&&v>0?(v>pv[i]+.5?' s-over':v>=pv[i]*.7?' s-warn':' s-ok'):''}${cx?' cxc':''}"${cx?` data-cxr="${esc(key)}" data-k="${k}" role="button" tabindex="0" aria-label="Editar o guardado de ${esc(label)} em ${MES[i]}"`:` data-rr="${esc(kind)}" data-c="${esc(key)}" data-k="${k}" role="button" tabindex="0" aria-label="Ver os lançamentos de ${esc(label)} em ${MES[i]}"`}>${v?sg2+fz(Math.abs(v)):''}</td><td class="pl ${tcl}${mp(i)}${cur}${piHas(kind,key,k)?' nt':''}"><input readonly aria-haspopup="dialog" data-kd="${kind}" data-pc="${esc(key)}" data-k="${k}" inputmode="decimal" value="${pv[i]?sg+fz(pv[i]):''}" placeholder="0" aria-label="Planejado de ${esc(label)} em ${MES[i]}"></td>`});
   const tr=rv.reduce((a,x)=>a+x,0),tp=pv.reduce((a,x)=>a+x,0);
   return h+`<td class="g t ${tr<0?'pos':cl}">${tr?fz(Math.abs(tr)):''}</td><td class="t ${cl}" data-tp="${esc(kind+'|'+key)}">${tp?sg+fz(tp):''}</td><td class="act">${actCell}</td></tr>`;
 }
@@ -1673,6 +1787,7 @@ function renameCat(kind,old,nw){
   const ix=CATS[kind].indexOf(old);if(ix<0)return 'noop';
   CATS[kind][ix]=nw;
   {const pf=kind==='in'?'in|':'';if(S.emo&&S.emo[pf+old]){S.emo[pf+nw]=S.emo[pf+old];delete S.emo[pf+old]}}
+  if(S.pitems){const pf=kind+'|'+old+'|';Object.keys(S.pitems).forEach(x=>{const k=x.slice(pf.length);if(x.startsWith(pf)&&/^\d{4}-\d{2}$/.test(k)){S.pitems[kind+'|'+nw+'|'+k]=S.pitems[x];delete S.pitems[x]}})}
   if(S.ord)['fx','vr'].forEach(g=>{const j=S.ord[g].indexOf(old);if(j>=0)S.ord[g][j]=nw});S.comp.forEach(x=>{if(x.c===old)x.c=nw});S.cfix.forEach(x=>{if(x.c===old)x.c=nw});
   S.tx.forEach(t=>{if(t.type===kind&&t.cat===old)t.cat=nw});
   S.sheet.forEach(r=>{if(nocx(r)&&(r.k==='in')===(kind==='in')){if(r.cat===old)r.cat=nw;if(r.name===old)r.name=nw}});
@@ -1680,7 +1795,7 @@ function renameCat(kind,old,nw){
   S.rec.forEach(x=>{if(x.type===kind&&x.cat===old)x.cat=nw});
   return 'ok';
 }
-$('sh').addEventListener('focusin',e=>{const i=e.target;if(i.dataset&&i.dataset.pc!==undefined){const v=plan(i.dataset.kd,i.dataset.pc,i.dataset.k);i.value=v?String(v).replace('.',','):'';if(i.select)i.select()}});
+$('sh').addEventListener('focusin',e=>{const i=e.target;if(i.dataset&&i.dataset.pc!==undefined&&i.readOnly){i.blur();piOpen(i.dataset.kd,i.dataset.pc,i.dataset.k);return}if(i.dataset&&i.dataset.pc!==undefined){const v=plan(i.dataset.kd,i.dataset.pc,i.dataset.k);i.value=v?String(v).replace('.',','):'';if(i.select)i.select()}});
 $('sh').addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.pc!==undefined)setTimeout(paintPlan,0)});
 $('sh').addEventListener('change',e=>{
   const i=e.target;if(!i.dataset)return;
@@ -1702,7 +1817,7 @@ $('sh').addEventListener('click',e=>{
   const kind=b.dataset.delcat,c=b.dataset.c;
   if(S.tx.some(t=>t.type===kind&&t.cat===c)){shmsg('Há lançamentos em "'+c+'". Renomeie a linha ou mude a categoria deles antes de excluir.',true);return}
   askDel('Excluir a linha "'+c+'"?','Essa ação não pode ser desfeita.',[{t:'Excluir',fn:()=>{  CATS[kind].splice(CATS[kind].indexOf(c),1);
-  S.sheet=S.sheet.filter(r=>!(nocx(r)&&(r.k==='in')===(kind==='in')&&rowCat(r)===c));
+  S.sheet=S.sheet.filter(r=>!(nocx(r)&&(r.k==='in')===(kind==='in')&&rowCat(r)===c));piDrop(kind,c);
   save();render();renderSheet();fillCats();renderRec();shmsg('Linha "'+c+'" excluída.');
 }}]);
 });
@@ -2149,7 +2264,8 @@ function detail(c,ty){
   const tot=L.reduce((a,t)=>a+t.amount,0),totAll=L0.reduce((a,t)=>a+t.amount,0);
   const sortBtns=`<span class="st">Ordenar: <button type="button" data-sort="v" aria-pressed="${dsort==='v'}">Valor</button><button type="button" data-sort="d" aria-pressed="${dsort==='d'}">Data</button></span>`;
   const rows=L.length?'<div class="dl">'+L.map(t=>`<div class="dr" data-ed="${t.id}" style="cursor:pointer"><span>${esc(t.desc)}</span><b class="${ty}">${fmt(t.amount)}</b><small>${t.date.split('-').reverse().slice(0,2).join('/')}${payLabel(t)?', '+payLabel(t):''}${t.res?', pago '+fmt(t.gross):''}</small></div>`).join('')+'</div>':'<p class="empty" style="margin:6px 0 0">Nenhum lançamento nesta categoria no mês.</p>';
-  if(ty!=='out')return `<div class="dt"><div class="hd"><span>${L.length} lançamento(s), ${fmt(tot)}</span>${sortBtns}</div>${rows}</div>`;
+  const ob=piHas(ty,c,m)?[...piView(ty,c,m),...piPar(ty,c,m)]:[],obH=ob.length?`<div class="obs"><small>Orçado em detalhe</small>${ob.map(x=>`<div class="obr"><span>${esc(x.d||'Sem descrição')}</span><b>${fmt(x.v)}</b></div>`).join('')}</div>`:'';
+  if(ty!=='out')return `<div class="dt">${obH}<div class="hd"><span>${L.length} lançamento(s), ${fmt(tot)}</span>${sortBtns}</div>${rows}</div>`;
   let ap='',ft='';
   const A=window.compReady?openOf(m,false).filter(x=>x.c===c&&!x.fat):[];
   if(A.length||CO.length){
@@ -2160,7 +2276,7 @@ function detail(c,ty){
       if(lim>0&&A.length){const r=Math.round((lim-totAll-at)*100)/100;ft=`<div class="pft"><span>Sobra depois de pagar</span><b class="${r<0?'out':'in'}">${r<0?'−':'+'}${fmt(Math.abs(r))}</b></div>`}
     }
   }
-  return `<div class="dt dtx">${ap}${(!L.length&&CO.length)?'':`<div class="pnl pp"><div class="phd"><span class="pch">Pago</span><b class="pvl">${fmt(tot)}</b></div><div class="hd" style="margin:4px 0 2px;font-size:.78rem;color:var(--mu);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>${L.length} lançamento(s)</span>${sortBtns}</div>${rows}</div>`}${ft}</div>`;
+  return `<div class="dt dtx">${obH}${ap}${(!L.length&&CO.length)?'':`<div class="pnl pp"><div class="phd"><span class="pch">Pago</span><b class="pvl">${fmt(tot)}</b></div><div class="hd" style="margin:4px 0 2px;font-size:.78rem;color:var(--mu);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>${L.length} lançamento(s)</span>${sortBtns}</div>${rows}</div>`}${ft}</div>`;
 }
 const xrows=c=>S.sheet.filter(r=>r.k!=='in'&&!r.cx&&rowCat(r)===c);
 const sbm=(c,k)=>xrows(c).reduce((a,r)=>a+(r.v[k]||0),0);
@@ -2251,7 +2367,7 @@ $('cxl').addEventListener('click',e=>{
     const mv=x.mv.find(v=>String(v.id)===btn.dataset.mv);if(!mv)return;
     x.mv=x.mv.filter(v=>v!==mv);if(mv.tx)S.tx=S.tx.filter(t=>t.id!==mv.tx);save();render();renderCx();renderSheet();cxsay('Movimentação desfeita.');
   }else if(a==='del'){
-    askDel('Excluir '+x.name+'?','Os lançamentos no caixa continuam. Essa ação não pode ser desfeita.',[{t:'Excluir',fn:()=>{S.cx=S.cx.filter(y=>y!==x);S.sheet=S.sheet.filter(r=>r.cx!==x.id);cxOpen.delete(x.id);cxExp.delete(x.id);delete cxDr[x.id];if(!S.cx.length)cxEd=false;save();renderCx();renderSheet();fillCats();cxsay('Caixinha excluída. Os lançamentos no caixa continuam.');}}]);
+    askDel('Excluir '+x.name+'?','Os lançamentos no caixa continuam. Essa ação não pode ser desfeita.',[{t:'Excluir',fn:()=>{S.cx=S.cx.filter(y=>y!==x);S.sheet=S.sheet.filter(r=>r.cx!==x.id);piDrop('cx',String(x.id));cxOpen.delete(x.id);cxExp.delete(x.id);delete cxDr[x.id];if(!S.cx.length)cxEd=false;save();renderCx();renderSheet();fillCats();cxsay('Caixinha excluída. Os lançamentos no caixa continuam.');}}]);
   }
 });
 $('cxs').addEventListener('click',e=>{
@@ -2519,7 +2635,7 @@ updSec();if(document.documentElement.classList.contains('locked'))lkPrep();
 window.SB_URL='https://oabxmzubzkkdzqaoynlg.supabase.co';window.SB_KEY='sb_publishable_FowZR0FJy5Az6vyVRb9Xzg_2my9wOxQ';
 let USE_SB=window.SBMODE=(()=>{try{const q=location.search.match(/[?&]backend=(\w+)/);if(q)localStorage.setItem('caixa-backend',q[1]);return localStorage.getItem('caixa-backend')!=='firebase'}catch(e){return true}})();
 var leReady=false,leBase=null,cu=null,pushT=null,pulling=false,wiping=false,localOnly=false,lastPull=0,cstat='';
-const blankS=()=>({tx:[],bud:{},goal:{name:'',target:0,saved:0},sheet:[],rec:[],rules:{},myname:'',budm:{},cx:[],mig:0,cats:null,lastConv:null,cards:[],lastCard:null,cmig:0,comp:[],cfix:[],ord:{fx:[],vr:[]},emo:{}});
+const blankS=()=>({tx:[],bud:{},goal:{name:'',target:0,saved:0},sheet:[],rec:[],rules:{},myname:'',budm:{},cx:[],mig:0,cats:null,lastConv:null,cards:[],lastCard:null,cmig:0,comp:[],cfix:[],ord:{fx:[],vr:[]},emo:{},pitems:{}});
 const emptyS=x=>!(x.tx&&x.tx.length)&&!Object.keys(x.bud||{}).length&&!(x.sheet&&x.sheet.length)&&!(x.cx&&x.cx.length)&&!(x.cards&&x.cards.length)&&!Object.keys(x.budm||{}).length&&!(x.goal&&x.goal.target);
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,y)=>(o[y]=x[y],o),{}):x);
 const core=()=>{const o=Object.assign({},S);delete o.ts;delete o.cts;delete o.sh;delete o.sbh;return o};
@@ -2811,8 +2927,8 @@ function cxrShow(){
   $('cxre').textContent='';
 }
 function cxrOpen(id,k){const x=S.cx.find(y=>y.id===+id);if(!x)return;cxrX=x;cxrK=k;cxrShow();$('cxrm').hidden=false}
-$('sh').addEventListener('click',e=>{const td=e.target.closest('td[data-cxr]');if(td)cxrOpen(td.dataset.cxr,td.dataset.k)});
-$('sh').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const td=e.target.closest&&e.target.closest('td[data-cxr]');if(td){e.preventDefault();cxrOpen(td.dataset.cxr,td.dataset.k)}});
+$('sh').addEventListener('click',e=>{const td=e.target.closest('td[data-cxr]');if(td)cxrOpen(td.dataset.cxr,td.dataset.k);const rr=e.target.closest('td[data-rr]');if(rr)rrOpen(rr.dataset.rr,rr.dataset.c,rr.dataset.k)});
+$('sh').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const td=e.target.closest&&e.target.closest('td[data-cxr]');if(td){e.preventDefault();cxrOpen(td.dataset.cxr,td.dataset.k)}const rr=e.target.closest&&e.target.closest('td[data-rr]');if(rr){e.preventDefault();rrOpen(rr.dataset.rr,rr.dataset.c,rr.dataset.k)}});
 $('cxrc').addEventListener('click',()=>{$('cxrm').hidden=true});
 $('cxrl').addEventListener('click',e=>{const b=e.target.closest('[data-cxrdel]');if(!b)return;const x=cxrX,mv=x.mv.find(v=>String(v.id)===b.dataset.cxrdel);if(!mv)return;
   askDel('Excluir este movimento?','O lançamento correspondente no caixa também é desfeito. Essa ação não pode ser desfeita.',[{t:'Excluir',fn:()=>{x.mv=x.mv.filter(v=>v!==mv);if(mv.tx)S.tx=S.tx.filter(t=>t.id!==mv.tx);save();render();renderCx();renderSheet();cxrShow()}}])});

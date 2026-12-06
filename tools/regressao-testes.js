@@ -216,5 +216,51 @@
       const fechou=!document.documentElement.classList.contains('setpw')&&gravou==='senhaboa123'&&window.SBLINK===null&&$('anp').value==='';
       return{ok:links&&v&&vis&&m1==='Use pelo menos 8 caracteres.'&&semGravar&&fechou,d:'links:'+links+' validação:'+v+' tela visível:'+vis+' erro curto:"'+m1+'" não gravou:'+semGravar+' fechou e gravou:'+fechou}
     }finally{USE_SB=bakUSE;cu=bakCu;window.SBLINK=bakLink;window.SB=bakSB;document.documentElement.classList.remove('setpw');$('anp').value='';$('anp2').value='';$('anm').textContent=''}});
+  await t('R107','Planilha: tocar no Plan abre o pop-up de itens (sem foco); a soma vira o Plan, parcelas ficam fixas, mês vazio copia os itens, ajuste de fora aparece; Resumo, renomear, backup e Supabase; texto escapado',async()=>{
+    tab('plan');const y=+cur.slice(0,4);yr=y;renderSheet();
+    const q=(cc,k)=>document.querySelector('#sh input[data-kd="out"][data-pc="'+CSS.escape(cc)+'"][data-k="'+k+'"]'),mo=+cur.slice(5,7),k1=mo<12?y+'-'+String(mo+1).padStart(2,'0'):null;
+    const c=CATS.out.find(x=>!S.tx.some(t=>t.cat===x&&t.date.slice(0,4)==String(y))&&[...Array(13-mo)].every((_,i)=>piOwn('out',x,y+'-'+String(mo+i).padStart(2,'0'))===0&&!piPar('out',x,y+'-'+String(mo+i).padStart(2,'0')).length))||'Teste R107';
+    if(!CATS.out.includes(c)){CATS.out.push(c);renderSheet()}
+    q(c,cur).focus();await wait(30);
+    const abre=!$('pim').hidden&&document.activeElement!==$('pil').querySelector('input')&&$('pil').querySelectorAll('.pig').length===1&&$('pimt').textContent.startsWith(c+' · ');
+    const nome='<img src=x onerror=alert(1)> ceia';
+    const iv=()=>$('pil').querySelectorAll('input[data-pv]'),idd=()=>$('pil').querySelectorAll('input[data-pd]');
+    type(iv()[0],'700');type(idd()[0],'Compra do mês');$('pia').click();type(iv()[1],'1.150,50');type(idd()[1],nome);
+    const total=$('pitt').textContent.includes('1.850,50');$('piok').click();
+    const key='out|'+c+'|'+cur,L=S.pitems[key];
+    const salvou=$('pim').hidden&&L&&L.length===2&&near(plan('out',c,cur),1850.5)&&q(c,cur).parentElement.classList.contains('nt');
+    const copiou=!k1||(near(plan('out',c,k1),1850.5)&&S.pitems['out|'+c+'|'+k1]&&S.pitems['out|'+c+'|'+k1].length===2);
+    // editar mês já preenchido: muda só ele
+    q(c,cur).focus();await wait(30);type(iv()[0],'800');$('piok').click();const so=near(plan('out',c,cur),1950.5)&&(!k1||near(plan('out',c,k1),1850.5));
+    // Plan alterado fora (Resumo): diferença vira ajuste
+    setPlanExact('out',c,cur,2000.5);const aj=piView('out',c,cur),ajuste=aj.length===3&&near(aj[2].v,50);
+    // remover item com confirmação
+    q(c,cur).focus();await wait(30);$('pil').querySelector('[data-px="2"]').click();const pede=!$('cfm').hidden;document.querySelector('#cfm [data-cfm="0"]').click();$('piok').click();
+    const removeu=pede&&near(plan('out',c,cur),1950.5)&&S.pitems[key].length===2;
+    tab('res');setM(cur);openCat=c;render();const ob=document.querySelector('.obs'),resumo=!!ob&&ob.textContent.includes('ceia')&&ob.textContent.includes('Compra do mês')&&!ob.querySelector('img');openCat=null;
+    renameCat('out',c,c+' Z');const ren=!S.pitems[key]&&!!S.pitems['out|'+c+' Z|'+cur];renameCat('out',c+' Z',c);
+    const bk=bkData().pitems[key].length===2,sb=Mapa.fromRows(Mapa.toRows(core()).tables).pitems[key].length===2;
+    // um item só, sem descrição: não guarda itens (célula sem canto)
+    tab('plan');renderSheet();q(c,cur).focus();await wait(30);$('pil').querySelector('[data-px="1"]').click();document.querySelector('#cfm [data-cfm="0"]').click();type(idd()[0],'');$('piok').click();
+    const simples=!S.pitems[key]&&near(plan('out',c,cur),800)&&!q(c,cur).parentElement.classList.contains('nt');
+    // valor vazio com descrição: avisa e não grava
+    q(c,cur).focus();await wait(30);type(iv()[0],'');type(idd()[0],'algo');$('piok').click();const valida=!$('pim').hidden&&$('pie').textContent.length>0&&near(plan('out',c,cur),800);$('pic').click();
+    const ok=abre&&total&&salvou&&copiou&&so&&ajuste&&removeu&&resumo&&ren&&bk&&sb&&simples&&valida;
+    return{ok,d:'abre:'+abre+' total:'+total+' salvou:'+salvou+' copiou:'+copiou+' só o mês:'+so+' ajuste:'+ajuste+' remover:'+removeu+' resumo:'+resumo+' renomear:'+ren+' backup:'+bk+' supabase:'+sb+' simples:'+simples+' valida:'+valida}});
+  await t('R108','Planilha: tocar no Real de uma categoria abre os lançamentos do mês; a soma bate com a célula e com o Resumo; cartão mostra o vencimento da fatura; tocar num lançamento abre a edição; "Ver itens do Plan" leva ao pop-up do Plan',async()=>{
+    tab('plan');yr=+cur.slice(0,4);renderSheet();
+    const ks=S.tx.filter(t=>!t.cx&&t.cat!=='Caixinhas'&&t.type==='out'&&t.date.slice(0,7)===cur),c=(ks.find(t=>t.pay==='Cartão'&&t.pd&&t.pd!==t.date)||ks[0]).cat;
+    const td=document.querySelector('#sh td[data-rr="out"][data-c="'+CSS.escape(c)+'"][data-k="'+cur+'"]');td.click();
+    const L=rrTx('out',c,cur),soma=r2(L.reduce((a,t)=>a+t.amount,0)),linhas=$('rrl').querySelectorAll('.dr[data-ed]').length;
+    const abre=!$('rrm').hidden&&linhas===L.length&&$('rrt').textContent.startsWith(c+' · ');
+    const bate=near(soma,RC.get('out|'+c+'|'+cur)||0)&&Math.round(soma)===Math.round(brl(td.textContent))&&$('rrf').textContent.includes(fmt(soma));
+    const cart=L.some(t=>t.pay==='Cartão'&&t.pd&&t.pd!==t.date)?$('rrl').textContent.includes('fatura vence'):true;
+    $('rrl').querySelector('.dr[data-ed]').click();const edita=$('rrm').hidden&&!$('etm').hidden;$('etm').hidden=true;
+    td.click();$('rrp').click();const plano=$('rrm').hidden&&!$('pim').hidden&&$('pimt').textContent.startsWith(c+' · ');$('pic').click();
+    const ent=CATS.in.find(x=>S.tx.some(t=>t.type==='in'&&t.cat===x&&t.date.slice(0,7)===cur));let rec=true;
+    if(ent){document.querySelector('#sh td[data-rr="in"][data-c="'+CSS.escape(ent)+'"][data-k="'+cur+'"]').click();rec=!$('rrm').hidden&&$('rrl').querySelectorAll('.dr').length===rrTx('in',ent,cur).length;$('rrc').click()}
+    const cxi=!document.querySelector('#sh td[data-cxr][data-rr]');
+    const ok=abre&&bate&&cart&&edita&&plano&&rec&&cxi;
+    return{ok,d:c+': '+linhas+' lançamento(s), '+soma+'; abre:'+abre+' bate:'+bate+' cartão:'+cart+' edição:'+edita+' plan:'+plano+' receita:'+rec+' caixinha intacta:'+cxi}});
   return R;
 })()
